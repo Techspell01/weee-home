@@ -86,9 +86,9 @@ export function Splash({ text }) {
             <stop offset="0" stopColor="#fff" stopOpacity="0.22" /><stop offset="0.6" stopColor="#fff" stopOpacity="0.04" /><stop offset="1" stopColor="#fff" stopOpacity="0.02" />
           </radialGradient>
         </defs>
-        <circle className="splash-lens" cx="100" cy="100" r="78" fill="url(#splashLens)" />
-        <circle className="splash-rim" cx="100" cy="100" r="77" fill="none" stroke="url(#splashRim)" strokeWidth="3" pathLength="1" />
-        <path className="splash-w" d="M60 76 L78 128 L100 92 L122 128 L140 76" fill="none" stroke="#F4F4F5" strokeWidth="12" strokeLinecap="round" strokeLinejoin="round" pathLength="1" />
+        <circle className="splash-lens" cx="104" cy="104" r="78" fill="#FFE3EA" />
+        <circle className="splash-rim" cx="100" cy="100" r="77" fill="none" stroke="#1A1814" strokeWidth="4" strokeDasharray="1" pathLength="1" style={{ filter: 'none' }} />
+        <path className="splash-w" d="M60 76 L78 128 L100 92 L122 128 L140 76" fill="none" stroke="#F2557A" strokeWidth="12" strokeLinecap="round" strokeLinejoin="round" pathLength="1" />
       </svg>
       <div className="splash-name">Weee</div>
       {text && <p className="splash-text">{text}</p>}

@@ -68,14 +68,14 @@ export function GameArt({ kind, small = false }) {
   if (kind === 'deeptalk') return <span className={cls} aria-hidden="true"><i>💬</i><i>🤍</i></span>;
   if (kind === 'wordrace') {
     const tiles = [['L', 'g'], ['O', 'y'], ['V', 'x'], ['E', 'g']];
-    const fill = { g: '#5BAF7A', y: 'var(--them)', x: 'rgba(255,255,255,.12)' };
+    const fill = { g: '#7DCB97', y: '#F2C46D', x: '#D9D3C6' };
     return (
       <span className={cls} aria-hidden="true">
         <svg viewBox="0 0 60 60">
           {tiles.map(([ch, m], i) => (
             <g key={i}>
               <rect x={5 + i * 12.8} y="22" width="11" height="14" rx="3" fill={fill[m]} />
-              <text x={10.5 + i * 12.8} y="32.5" textAnchor="middle" fontSize="9" fontWeight="800" fill="#F4F4F5">{ch}</text>
+              <text x={10.5 + i * 12.8} y="32.5" textAnchor="middle" fontSize="9" fontWeight="800" fill="#1A1814">{ch}</text>
             </g>
           ))}
         </svg>
@@ -100,15 +100,15 @@ export function GameArt({ kind, small = false }) {
     );
   }
   if (kind === 'hearts') {
-    const fills = ['#6B3A4C', '#6E5232', '#3E5A45', '#394A6B'];
+    const fills = ['#F9C6D3', '#FBDDB0', '#C8E6C9', '#C9D4F2'];
     return (
       <span className={cls} aria-hidden="true">
         <svg viewBox="0 0 60 60">
           {[0, 1, 2, 3].flatMap(r => [0, 1, 2, 3].map(c => <rect key={`${r}${c}`} x={8 + c * 11} y={8 + r * 11} width="11" height="11" fill={fills[(r < 2 ? 0 : 2) + (c < 2 ? 0 : 1)]} />))}
-          <path d="M8 30h44M30 8v44" stroke="#0A0A0B" strokeWidth="1.6" />
-          <text x="13.5" y="17.5" textAnchor="middle" fontSize="9" fill="#F4F4F5">♥</text>
-          <text x="46.5" y="28.5" textAnchor="middle" fontSize="9" fill="#F4F4F5">♥</text>
-          <text x="24.5" y="50.5" textAnchor="middle" fontSize="9" fill="#F4F4F5">♥</text>
+          <path d="M8 30h44M30 8v44" stroke="#1A1814" strokeWidth="1.8" />
+          <text x="13.5" y="17.5" textAnchor="middle" fontSize="9" fill="#1A1814">♥</text>
+          <text x="46.5" y="28.5" textAnchor="middle" fontSize="9" fill="#1A1814">♥</text>
+          <text x="24.5" y="50.5" textAnchor="middle" fontSize="9" fill="#1A1814">♥</text>
         </svg>
       </span>
     );
@@ -129,8 +129,8 @@ export function GameArt({ kind, small = false }) {
       <span className={cls} aria-hidden="true">
         <svg viewBox="0 0 60 60">
           <path d="M14 14H46V26H14V38H46V46" fill="none" stroke="var(--me)" strokeWidth="5" strokeLinecap="round" strokeLinejoin="round" />
-          <circle cx="14" cy="14" r="6.5" fill="#F4F4F5" /><text x="14" y="17.3" textAnchor="middle" fontSize="9" fontWeight="800" fill="#0A0A0B">1</text>
-          <circle cx="46" cy="46" r="6.5" fill="#F4F4F5" /><text x="46" y="49.3" textAnchor="middle" fontSize="9" fontWeight="800" fill="#0A0A0B">2</text>
+          <circle cx="14" cy="14" r="6.5" fill="#FFFDF8" stroke="#1A1814" strokeWidth="1.5" /><text x="14" y="17.3" textAnchor="middle" fontSize="9" fontWeight="800" fill="#0A0A0B">1</text>
+          <circle cx="46" cy="46" r="6.5" fill="#FFFDF8" stroke="#1A1814" strokeWidth="1.5" /><text x="46" y="49.3" textAnchor="middle" fontSize="9" fontWeight="800" fill="#0A0A0B">2</text>
         </svg>
       </span>
     );
@@ -162,7 +162,7 @@ export function Mark({ seat, who, draw = true }) {
   );
 }
 
-const COLORS = ['#FF6B8A', '#E9B36A', '#F4F4F5', '#7DDB9B', '#3AA8FF'];
+const COLORS = ['#FF6B8A', '#E9B36A', '#1A1814', '#7DDB9B', '#3AA8FF'];
 export function Confetti() {
   const bits = useMemo(() => Array.from({ length: 34 }, (_, i) => ({
     x: Math.random() * 100, d: Math.random() * 0.5, r: Math.random() * 360, s: 0.7 + Math.random() * 0.6, c: COLORS[i % COLORS.length],

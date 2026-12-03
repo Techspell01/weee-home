@@ -11,14 +11,14 @@ export default defineConfig({
       strategies: 'injectManifest',
       srcDir: 'src',
       filename: 'sw.js',
-      injectManifest: { globPatterns: ['**/*.{js,css,html,svg,png}'] },
+      injectManifest: { globPatterns: ['**/*.{js,css,html,svg,png,woff2}'] },
       includeAssets: ['favicon.svg', 'apple-touch-icon.png'],
       manifest: {
         name: 'Weee',
         short_name: 'Weee',
-        description: 'Shared plans, shopping list, pantry and spending for your household.',
-        theme_color: '#0A0A0B',
-        background_color: '#0A0A0B',
+        description: 'Plans, games and chat for two.',
+        theme_color: '#FBF8F1',
+        background_color: '#FBF8F1',
         display: 'standalone',
         start_url: '/',
         icons: [

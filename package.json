@@ -28,5 +28,5 @@
     "workbox-precaching": "^7.4.1",
     "workbox-routing": "^7.4.1"
   },
-  "description": "Weee: a shared home app for couples. Plans and schedules, a live shopping list, pantry low-stock alerts, spending and splits."
+  "description": "Weee: a shared app for couples. Plans, games and chat."
 }

@@ -7,14 +7,11 @@ import { mergeNewer, upsertRow } from './rows.js';
 // id), or the table is refetched (the few keyed by two columns).
 const TABLES = {
   members: { table: 'household_members', select: 'user_id, display_name, joined_at, last_seen, chat_read_at, chat_cleared_at, avatar_path, hidden_notes', order: 'joined_at' },
-  items: { table: 'items', select: '*', order: 'added_at', direct: true },
-  pantry: { table: 'pantry', select: '*', order: 'name', direct: true },
-  expenses: { table: 'expenses', select: '*', order: 'created_at', direct: true },
   plans: { table: 'plans', select: '*', order: 'created_at', direct: true },
   // newest 300 messages, shown oldest first
   messages: { table: 'messages', select: '*', order: 'created_at', desc: true, limit: 300, direct: true },
   hides: { table: 'message_hides', select: 'message_id', order: 'message_id' }, // only my own (RLS)
-  countdowns: { table: 'countdowns', select: '*', order: 'date', direct: true },
+  countdowns: { table: 'countdowns', select: '*', order: 'date', direct: true }, // read only: an anniversary can set "days together"
   nudges: { table: 'nudges', select: '*', order: 'created_at', desc: true, limit: 50, direct: true },
   reactions: { table: 'message_reactions', select: 'message_id, user_id, emoji', order: 'created_at' },
   loveNotes: { table: 'love_notes', select: '*', order: 'created_at', direct: true },
@@ -23,7 +20,7 @@ const TABLES = {
   picks: { table: 'game_picks', select: 'game_id, round, pick', order: 'created_at', desc: true, limit: 60 }, // only my own (RLS)
 };
 
-const EMPTY = { members: [], items: [], pantry: [], expenses: [], plans: [], messages: [], hides: [], countdowns: [], nudges: [], reactions: [], loveNotes: [], counts: [], games: [], picks: [] };
+const EMPTY = { members: [], plans: [], messages: [], hides: [], countdowns: [], nudges: [], reactions: [], loveNotes: [], counts: [], games: [], picks: [] };
 
 // onRemoteInsert(key, row) fires when someone else adds a list item, a plan or a message,
 // challenges you to a game ('games') or makes a move ('games:update').
@@ -98,7 +95,6 @@ export function useHousehold(householdId, me, { onRemoteInsert } = {}) {
       const row = payload.new;
       if (row?.household_id && row.household_id !== householdId) return;
       if (payload.eventType === 'INSERT') {
-        if (key === 'items' && row.added_by !== me) onRemoteInsertRef.current?.(key, row);
         if (key === 'plans' && row.created_by !== me) onRemoteInsertRef.current?.(key, row);
         if (key === 'nudges' && row.from_user !== me) onRemoteInsertRef.current?.(key, row);
         if (key === 'messages' && row.user_id !== me) {

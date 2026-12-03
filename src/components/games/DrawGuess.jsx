@@ -4,7 +4,7 @@ import { haptic } from '../../lib/haptics.js';
 
 const SIZE = 300; // drawings are stored in a 300×300 space, whatever the screen
 const MAX_POINTS = 3000;
-const INKS = ['#F4F4F5', '#FF6B8A', '#E9B36A', '#7FC4FF', '#7DDB9B'];
+const INKS = ['#1A1814', '#FF6B8A', '#E9B36A', '#7FC4FF', '#7DDB9B'];
 
 // A drawing: lists of strokes { c: ink, p: [x0, y0, x1, y1, …] }.
 function Sketch({ strokes, onChange, ink = 0, animate = false }) {
@@ -89,7 +89,7 @@ export default function DrawGuess({ g, me, partnerName, actions }) {
   const rounds = st.rounds || [];
   const [word, setWord] = useState(() => drawWord());
   const [strokes, setStrokes] = useState([]);
-  const [ink, setInk] = useState(1);
+  const [ink, setInk] = useState(0);
   const [guess, setGuess] = useState('');
   const [misses, setMisses] = useState([]);
 

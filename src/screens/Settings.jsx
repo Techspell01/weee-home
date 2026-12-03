@@ -117,7 +117,7 @@ export default function Settings({ household, me, myName, hh, actions, nameOf, n
         <ConfirmButton className="btn danger" label="Leave household" confirmLabel="Tap again to leave"
           onConfirm={async () => { if (await actions.leave()) onLeft(); }}>Leave household</ConfirmButton>
       </div>
-      <p className="hint">Leaving removes you from {household.name}; the lists stay for everyone else.</p>
+      <p className="hint">Leaving removes you from {household.name}; your plans and chats stay for everyone else.</p>
 
       <div className="label">Delete account</div>
       <form className="panel danger-zone" onSubmit={async e => {
@@ -129,7 +129,7 @@ export default function Settings({ household, me, myName, hh, actions, nameOf, n
         <p className="sub tight">
           This permanently deletes your Weee account and your personal schedule. {alone
             ? <>You're the only person in {household.name}, so the whole household and all its lists are deleted too.</>
-            : <>{household.name} and its shared lists stay for the others, and items you added stay on the list.</>} This can't be undone.
+            : <>{household.name} and its shared plans stay for the others.</>} This can't be undone.
         </p>
         <label className="field"><span>Type DELETE to confirm</span>
           <input id="deleteConfirm" autoComplete="off" value={confirmText} onChange={e => setConfirmText(e.target.value)} placeholder="DELETE" />

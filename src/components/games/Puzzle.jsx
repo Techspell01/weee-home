@@ -179,7 +179,7 @@ function cellAt(e) {
 }
 
 // ---------- Hearts ----------
-const REGION_COLORS = ['#6B3A4C', '#6E5232', '#3E5A45', '#2F5458', '#394A6B', '#54426E', '#5E5A4A', '#6A4236', '#35604F'];
+const REGION_COLORS = ['#F9C6D3', '#FBDDB0', '#C8E6C9', '#BFE0E3', '#C9D4F2', '#DCCBF0', '#EDE6C8', '#F3C9B8', '#BEE3D3'];
 
 function HeartsBoard({ p, marks, locked, onChange }) {
   const { n, regions } = p;

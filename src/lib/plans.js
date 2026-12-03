@@ -1,6 +1,6 @@
 // Plans use calendar dates in the phone's local time zone ("YYYY-MM-DD"),
 // never UTC timestamps, so a plan for Saturday stays on Saturday.
-import { DAY } from './groceries.js';
+const DAY = 86400000;
 
 export const KINDS = {
   date: 'Date',

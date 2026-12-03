@@ -14,41 +14,39 @@ import { useAvatarUrls } from '../lib/avatars.js';
 import { noteOf } from '../lib/notes.js';
 import PlansTab from './PlansTab.jsx';
 import GamesTab from './GamesTab.jsx';
-import DiscoverTab from './DiscoverTab.jsx';
-import ListTab from './ListTab.jsx';
-import MoneyTab from './MoneyTab.jsx';
 import ChatTab from './ChatTab.jsx';
 import Settings from './Settings.jsx';
 
 const TABS = [
   { id: 'plans', label: 'Plans', icon: Icon.calendar },
   { id: 'games', label: 'Games', icon: Icon.game },
-  { id: 'discover', label: 'Discover', icon: Icon.discover },
+  { id: 'chat', label: 'Chat', icon: Icon.chat },
 ];
 const ORDER = TABS.map(t => t.id);
-const SUBS = ['list', 'money', 'chat'];   // pages inside Discover
-const TITLES = { plans: 'Plans', games: 'Games', discover: 'Discover', settings: 'Settings', list: 'Shopping', money: 'Money', chat: 'Chat' };
+const TITLES = { plans: 'Plans', games: 'Games', chat: 'Chat', settings: 'Settings' };
+// Older links and saved places: Chat used to sit inside Discover; Shopping, Money and Countdowns are gone.
+const MOVED = { discover: 'chat', list: 'plans', money: 'plans' };
 
 // Where to open: a notification link (?tab=chat) first, then where you left off.
 function readStart() {
   try {
     const link = new URLSearchParams(window.location.search).get('tab');
-    if (ORDER.includes(link)) return { tab: link, sub: null };
-    if (SUBS.includes(link)) return { tab: 'discover', sub: link };
+    if (ORDER.includes(link)) return link;
+    if (MOVED[link]) return MOVED[link];
     const tab = localStorage.getItem('homelist-tab');
     const sub = localStorage.getItem('homelist-sub');
-    if (ORDER.includes(tab)) return { tab, sub: tab === 'discover' && SUBS.includes(sub) ? sub : null };
-    if (SUBS.includes(tab)) return { tab: 'discover', sub: tab }; // older saved value
+    if (tab === 'discover' && sub === 'chat') return 'chat';
+    if (ORDER.includes(tab)) return tab;
+    if (MOVED[tab]) return MOVED[tab];
   } catch { /* private mode */ }
-  return { tab: 'plans', sub: null };
+  return 'plans';
 }
 
 export default function Home({ membership, me, onLeft, onHouseholdChanged }) {
   const household = membership.households;
   const start = useRef(readStart()).current;
-  const [tab, setTab] = useState(start.tab);
-  const [sub, setSub] = useState(start.sub);
-  const [lastTab, setLastTab] = useState(start.tab);
+  const [tab, setTab] = useState(start);
+  const [lastTab, setLastTab] = useState(start);
   const [motion, setMotion] = useState('none'); // which way the new page slides in
   const [now, setNow] = useState(Date.now());
   const [toasts, notify] = useToasts();
@@ -63,7 +61,6 @@ export default function Home({ membership, me, onLeft, onHouseholdChanged }) {
 
   function go(next) {
     if (next === tab) {
-      if (tab === 'discover' && sub) { setMotion('from-left'); setSub(null); return; } // back to the hub
       window.scrollTo({ top: 0, behavior: 'smooth' });
       return;
     }
@@ -72,12 +69,7 @@ export default function Home({ membership, me, onLeft, onHouseholdChanged }) {
     if (ORDER.includes(next)) setLastTab(next);
     setTab(next);
   }
-  function openSub(s) { setMotion('from-right'); setSub(s); }
-  function back() {
-    if (tab === 'settings') return go(lastTab);
-    setMotion('from-left');
-    setSub(null);
-  }
+  function back() { go(lastTab); }
 
   const nameFrom = (list, id) => {
     if (!id) return 'Someone';
@@ -136,14 +128,12 @@ export default function Home({ membership, me, onLeft, onHouseholdChanged }) {
       } else if (key === 'plans') {
         const who = nameFrom(members, row.created_by);
         text = row.owner ? `${who}'s schedule: ${row.title} · ${whenLabel(row)}` : `${who} planned ${row.title} · ${whenLabel(row)}`;
-      } else {
-        text = `${nameFrom(members, row.added_by)} added ${row.name}`;
-      }
+      } else return;
       notify(text);
       if (document.visibilityState === 'visible') haptic('notify');
     },
   });
-  const inChat = tab === 'discover' && sub === 'chat';
+  const inChat = tab === 'chat';
   latest.current = { members: hh.members, tab, inChat, pushOn };
 
   const nameOf = id => nameFrom(hh.members, id);
@@ -173,25 +163,25 @@ export default function Home({ membership, me, onLeft, onHouseholdChanged }) {
   useEffect(() => {
     try {
       if (ORDER.includes(tab)) localStorage.setItem('homelist-tab', tab);
-      localStorage.setItem('homelist-sub', sub || '');
+      localStorage.removeItem('homelist-sub');
     } catch { /* private mode */ }
     if (!inChat) window.scrollTo(0, 0);
-  }, [tab, sub]); // eslint-disable-line react-hooks/exhaustive-deps
+  }, [tab]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const readAt = mine?.chat_read_at ? Date.parse(mine.chat_read_at) : 0;
   const unread = visibleMessages(hh, me).filter(m => m.user_id !== me && Date.parse(m.created_at) > readAt).length;
   const badges = {
     plans: hh.plans.filter(p => !p.done && (!p.owner || p.owner === me) && ['missed', 'today'].includes(groupOf(p, now))).length,
     games: hh.games.filter(g => (g.created_by === me || g.opponent === me) && gameStatus(g, me) === 'your-move').length,
-    discover: unread,
+    chat: unread,
   };
   const partner = hh.members.find(m => m.user_id !== me);
   const others = hh.members.filter(m => m.user_id !== me).length;
   const myName = mine?.display_name || membership.display_name;
   const shared = { hh, actions, nameOf, notify, now, me, avatars };
-  const page = tab === 'discover' && sub ? sub : tab;
-  const showBack = tab === 'settings' || (tab === 'discover' && sub);
-  const showAdd = !['settings', 'discover', 'chat', 'games'].includes(page);
+  const page = tab;
+  const showBack = tab === 'settings';
+  const showAdd = page === 'plans';
 
   return (
     <>
@@ -217,9 +207,6 @@ export default function Home({ membership, me, onLeft, onHouseholdChanged }) {
         <div key={page} className={`page page-${motion}`}>
           {page === 'plans' && <PlansTab {...shared} household={household} />}
           {page === 'games' && <GamesTab {...shared} />}
-          {page === 'discover' && <DiscoverTab {...shared} open={openSub} unread={unread} />}
-          {page === 'list' && <ListTab {...shared} />}
-          {page === 'money' && <MoneyTab {...shared} />}
           {page === 'chat' && <ChatTab {...shared} />}
           {page === 'settings' && <Settings {...shared} household={household} myName={myName} onLeft={onLeft} onHouseholdChanged={onHouseholdChanged} />}
         </div>
@@ -231,12 +218,12 @@ export default function Home({ membership, me, onLeft, onHouseholdChanged }) {
         onSendBack={async kind => { setHeart(null); if (await actions.sendNudge(kind)) notify(noteOf(kind).sent); }}
         onReply={async text => { setHeart(null); if (await actions.sendMessage(`📍 ${text}`)) notify(`Sent: ${text}`); }}
         onShareLocation={async () => { if (await actions.shareLocation()) { setHeart(null); notify('Location sent in chat 📍'); } }}
-        onOpenChat={() => { setHeart(null); if (tab !== 'discover') go('discover'); openSub('chat'); }} />
+        onOpenChat={() => { setHeart(null); go('chat'); }} />
       <AlertBanner alert={alert} onClose={() => setAlert(null)}
         onOpen={() => {
           const to = alert?.open;
           setAlert(null);
-          if (to === 'chat') { if (tab !== 'discover') go('discover'); openSub('chat'); }
+          if (to === 'chat') go('chat');
           else if (to === 'game') {
             gameNav.pending = alert.gameId;
             if (tab !== 'games') go('games');

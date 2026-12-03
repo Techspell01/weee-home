@@ -42,7 +42,7 @@ export default function PushSettings({ householdId, notify }) {
 
   return (
     <div className="panel">
-      <p className="sub tight">Get a notification when your partner adds to the shopping list or makes a plan, even when Weee is closed.</p>
+      <p className="sub tight">Get a notification when your partner makes a plan, messages you or plays a game, even when Weee is closed.</p>
 
       {permission === 'needs-install' ? (
         <ol className="steps">

@@ -1,5 +1,4 @@
 import { supabase } from './supabase.js';
-import { guessCategory, guessDays, itemKey, parseList } from './groceries.js';
 import { haptic } from './haptics.js';
 import { GAMES, initialState } from './games.js';
 import { squareJpeg } from './avatars.js';
@@ -26,70 +25,7 @@ export function makeActions({ householdId, me, hh, notify }) {
   };
   const now = () => new Date().toISOString();
 
-  const recordPurchase = (name, overrideDays = null) =>
-    run(supabase.rpc('record_purchase', {
-      p_household: householdId,
-      p_name: name,
-      p_category: guessCategory(name),
-      p_default_days: guessDays(name),
-      p_override_days: overrideDays,
-    }), 'pantry');
-
   return {
-    async addItems(text) {
-      const added = [];
-      for (const { name, qty } of parseList(text)) {
-        const existing = hh.items.find(i => i.status === 'need' && itemKey(i.name) === itemKey(name));
-        if (existing) {
-          if (qty && qty !== existing.qty) await run(supabase.from('items').update({ qty }).eq('id', existing.id));
-          notify(`${name} is already on the list`);
-          continue;
-        }
-        added.push({ household_id: householdId, name: name.slice(0, 80), qty: qty.slice(0, 30), category: guessCategory(name) });
-      }
-      if (added.length && await run(supabase.from('items').insert(added))) haptic('success');
-      hh.refresh('items');
-    },
-
-    async buy(item) {
-      const changes = { status: 'bought', bought_by: me, bought_at: now() };
-      hh.patch('items', item.id, changes);
-      if (await run(supabase.from('items').update(changes).eq('id', item.id), 'items')) await recordPurchase(item.name);
-    },
-    unbuy(item) {
-      const changes = { status: 'need', bought_by: null, bought_at: null };
-      hh.patch('items', item.id, changes);
-      return run(supabase.from('items').update(changes).eq('id', item.id), 'items');
-    },
-    toggleUrgent(item) {
-      hh.patch('items', item.id, { urgent: !item.urgent });
-      return run(supabase.from('items').update({ urgent: !item.urgent }).eq('id', item.id), 'items');
-    },
-    removeItem(item) {
-      hh.drop('items', r => r.id === item.id);
-      return run(supabase.from('items').delete().eq('id', item.id), 'items');
-    },
-    clearBought() {
-      hh.drop('items', r => r.status === 'bought');
-      return run(supabase.from('items').delete().eq('household_id', householdId).eq('status', 'bought'), 'items');
-    },
-
-    recordPurchase,
-
-
-    async addExpense({ description, amount, category = 'other', paidBy, splitWith }) {
-      const ok = await run(supabase.from('expenses').insert({ household_id: householdId, description, amount, category, paid_by: paidBy, split_with: splitWith }), 'expenses');
-      if (ok) haptic('success');
-      return ok;
-    },
-    settle({ from, to, amount }) {
-      return run(supabase.from('expenses').insert({ household_id: householdId, description: 'Settled up', amount, paid_by: from, split_with: [to], is_settlement: true }), 'expenses');
-    },
-    removeExpense(e) {
-      hh.drop('expenses', r => r.id === e.id);
-      return run(supabase.from('expenses').delete().eq('id', e.id), 'expenses');
-    },
-
     async addPlan(row) {
       const ok = await run(supabase.from('plans').insert({ household_id: householdId, ...row }), 'plans');
       if (ok) haptic('success');
@@ -132,17 +68,6 @@ export function makeActions({ householdId, me, hh, notify }) {
     removeLoveNote(note) {
       hh.drop('loveNotes', r => r.id === note.id);
       return run(supabase.from('love_notes').delete().eq('id', note.id), 'loveNotes');
-    },
-
-    // Countdowns
-    async addCountdown({ title, date, yearly }) {
-      const ok = await run(supabase.from('countdowns').insert({ household_id: householdId, title, date, yearly }), 'countdowns');
-      if (ok) haptic('success');
-      return ok;
-    },
-    removeCountdown(c) {
-      hh.drop('countdowns', r => r.id === c.id);
-      return run(supabase.from('countdowns').delete().eq('id', c.id), 'countdowns');
     },
 
     // Games
