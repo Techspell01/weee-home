@@ -1,5 +1,6 @@
 // Games for two: the rules live here so both phones agree on every move.
-import { PUZZLE_KINDS, makePuzzle } from './puzzles.js';
+import { PUZZLE_KINDS, clock, makePuzzle } from './puzzles.js';
+import { GOMOKU_N, WORDS, wordScoreParts } from './games2.js';
 
 export const GAMES = {
   tictactoe: { name: 'Tic Tac Toe', blurb: 'Three in a row. Quick and classic.', turns: true, group: 'play' },
@@ -17,16 +18,21 @@ export const GAMES = {
   balance: { name: 'Balance', blurb: 'Half pink, half gold. No three in a row.', turns: false, group: 'puzzle', puzzle: true },
   trail: { name: 'Trail', blurb: 'Join the numbers. Fill every square.', turns: false, group: 'puzzle', puzzle: true },
   sudoku: { name: 'Mini Sudoku', blurb: '1 to 6 in every row, column and box.', turns: false, group: 'puzzle', puzzle: true },
+  gomoku: { name: 'Five in a Row', blurb: 'Line up five stones before they do.', turns: true, group: 'play' },
+  draw: { name: 'Draw & Guess', blurb: 'One draws, one guesses. Swap.', turns: true, group: 'play' },
+  twotruths: { name: 'Two Truths and a Lie', blurb: 'Write three. Spot the fake.', turns: true, group: 'us' },
+  deeptalk: { name: 'Deep Talk', blurb: 'Questions worth a long chat.', turns: true, group: 'us' },
+  wordrace: { name: 'Word Race', blurb: 'Same secret word. Six tries.', turns: false, group: 'puzzle', puzzle: true },
 };
 export const GAME_ORDER = [
-  'tictactoe', 'connect4', 'memory', 'dots', 'rps',
-  'thisorthat', 'wyr', 'mostlikely', 'knowme', 'neverhave', 'truthordare',
-  'hearts', 'balance', 'trail', 'sudoku',
+  'tictactoe', 'connect4', 'gomoku', 'memory', 'dots', 'draw', 'rps',
+  'thisorthat', 'wyr', 'mostlikely', 'knowme', 'neverhave', 'twotruths', 'truthordare', 'deeptalk',
+  'wordrace', 'hearts', 'balance', 'trail', 'sudoku',
 ];
-// Puzzle races: the same puzzle for both of you, fastest time wins.
-export const PUZZLES = PUZZLE_KINDS;
+// Puzzle races: the same puzzle for both of you, fastest time wins (Word Race: fewest tries, then time).
+export const PUZZLES = [...PUZZLE_KINDS, 'wordrace'];
 // Games with a winner (they count on the scoreboard).
-export const COMPETITIVE = ['tictactoe', 'connect4', 'memory', 'rps', 'dots', ...PUZZLES];
+export const COMPETITIVE = ['tictactoe', 'connect4', 'memory', 'rps', 'dots', 'gomoku', 'twotruths', ...PUZZLES];
 // Hidden "a or b" question games, revealed round by round.
 export const QUIZZES = ['thisorthat', 'mostlikely', 'knowme', 'wyr', 'neverhave'];
 
@@ -47,6 +53,11 @@ export function initialState(kind, rand = Math.random) {
   if (kind === 'neverhave') return { questions: pickFrom(NEVER_HAVE, 10, rand), rounds: [], matches: 0, picked: [] };
   if (kind === 'dots') return { lines: Array(DOTS_LINES).fill(0), boxes: Array(DOTS * DOTS).fill(0) };
   if (PUZZLE_KINDS.includes(kind)) return { puzzle: makePuzzle(kind, rand), rounds: [], picked: [] };
+  if (kind === 'wordrace') return { puzzle: { word: WORDS[Math.floor(rand() * WORDS.length)] }, rounds: [], picked: [] };
+  if (kind === 'gomoku') return { cells: Array(GOMOKU_N * GOMOKU_N).fill(0) };
+  if (kind === 'twotruths') return { phase: 'write', rounds: [], score: {} };
+  if (kind === 'draw') return { phase: 'draw', rounds: [], matches: 0 };
+  if (kind === 'deeptalk') return { card: null, log: [], used: [] };
   return { questions: pickQuestions(10, rand), rounds: [], matches: 0, picked: [] };
 }
 
@@ -371,6 +382,14 @@ export function raceTimes(g) {
   const r = (g.state?.rounds || [])[0] || {};
   const read = uid => (r[uid] === undefined ? null : r[uid] === 'gave' ? 'gave' : Number(r[uid]));
   return { [g.created_by]: read(g.created_by), [g.opponent]: read(g.opponent) };
+}
+// How a race result reads: "1:42", or "3/6 · 1:42" for Word Race.
+export function raceText(kind, v) {
+  if (v === null || v === undefined) return '';
+  if (v === 'gave') return kind === 'wordrace' ? 'Missed' : 'Gave up';
+  if (kind !== 'wordrace') return clock(v);
+  const { tries, secs } = wordScoreParts(v);
+  return `${tries}/6 · ${clock(secs)}`;
 }
 
 // ---------- where things stand ----------

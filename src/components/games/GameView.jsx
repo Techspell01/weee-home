@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { Avatar, ConfirmButton, Icon } from '../ui.jsx';
-import { GAMES, PUZZLES, QUIZZES, dotsScore, gameStatus, knowScores, memoryPairs, opponentOf, raceTimes, seatOf } from '../../lib/games.js';
+import { GAMES, PUZZLES, QUIZZES, dotsScore, gameStatus, knowScores, memoryPairs, opponentOf, raceText, raceTimes, seatOf } from '../../lib/games.js';
+import { wordScoreParts } from '../../lib/games2.js';
 import { clock } from '../../lib/puzzles.js';
 import { haptic } from '../../lib/haptics.js';
 import { playSound } from '../../lib/sounds.js';
@@ -16,11 +17,17 @@ import KnowMe from './KnowMe.jsx';
 import DotsBoxes from './DotsBoxes.jsx';
 import NeverHave from './NeverHave.jsx';
 import Puzzle from './Puzzle.jsx';
+import Gomoku from './Gomoku.jsx';
+import TwoTruths from './TwoTruths.jsx';
+import DrawGuess from './DrawGuess.jsx';
+import DeepTalk from './DeepTalk.jsx';
+import WordRace from './WordRace.jsx';
 
 const BOARDS = {
   tictactoe: TicTacToe, connect4: ConnectFour, rps: RockPaperScissors, thisorthat: ThisOrThat,
   memory: MemoryMatch, truthordare: TruthOrDare, mostlikely: MostLikely, knowme: KnowMe,
   dots: DotsBoxes, wyr: ThisOrThat, neverhave: NeverHave, hearts: Puzzle, balance: Puzzle, trail: Puzzle, sudoku: Puzzle,
+  gomoku: Gomoku, twotruths: TwoTruths, draw: DrawGuess, deeptalk: DeepTalk, wordrace: WordRace,
 };
 // Little emojis to tease (or console) the other player; they pop up on their screen.
 const EMOTES = ['😂', '😭', '😜', '😏', '🫠', '🥱', '😤', '🥳'];
@@ -93,7 +100,8 @@ export default function GameView({ g, hh, actions, nameOf, me, avatars, onBack, 
     if (before.status === 'active' && g.status === 'done') {
       const happy = g.winner === me
         || (['thisorthat', 'mostlikely', 'wyr'].includes(g.kind) && (g.state?.matches || 0) >= 7)
-        || (g.kind === 'knowme' && iKnewMore());
+        || (g.kind === 'knowme' && iKnewMore())
+        || (g.kind === 'draw' && (g.state?.matches || 0) >= 4);
       if (happy) {
         haptic('success');
         playSound('heart');
@@ -117,7 +125,7 @@ export default function GameView({ g, hh, actions, nameOf, me, avatars, onBack, 
   const puzzle = PUZZLES.includes(g.kind);
   const boxes = g.kind === 'dots' ? dotsScore(g) : null;
   const times = puzzle ? raceTimes(g) : null;
-  const timeOf = uid => (times[uid] === null ? '' : times[uid] === 'gave' ? '—' : clock(times[uid]));
+  const timeOf = uid => (times[uid] === null ? '' : times[uid] === 'gave' ? '—' : g.kind === 'wordrace' ? `${wordScoreParts(times[uid]).tries}/6` : clock(times[uid]));
   const badge = uid => {
     const who = uid === me ? 'me' : 'them';
     if (g.kind === 'tictactoe') return <Mark seat={seatOf(g, uid)} who={who} draw={false} />;
@@ -127,6 +135,8 @@ export default function GameView({ g, hh, actions, nameOf, me, avatars, onBack, 
     if (g.kind === 'knowme') return <b className={`gv-count ${who}`}>{known[uid]}</b>;
     if (g.kind === 'truthordare') return <b className={`gv-count ${who}`}>{dares(uid)}</b>;
     if (g.kind === 'dots') return <b className={`gv-count ${who}`}>{boxes[uid]}</b>;
+    if (g.kind === 'gomoku') return <span className={`disc mini ${who}`} />;
+    if (g.kind === 'twotruths') return <b className={`gv-count ${who}`}>{g.state?.score?.[uid] || 0}</b>;
     if (puzzle && g.status === 'done') return <b className={`gv-count small ${who}`}>{timeOf(uid)}</b>;
     return null;
   };
@@ -139,8 +149,8 @@ export default function GameView({ g, hh, actions, nameOf, me, avatars, onBack, 
 
   // Pick games say whose turn it is on the board itself.
   const line = g.status === 'done' || !turnBased ? null
-    : status === 'your-move' ? (g.kind === 'truthordare' ? 'Your turn' : 'Your move')
-    : `${partnerName}'s ${g.kind === 'truthordare' ? 'turn' : 'move'}`;
+    : status === 'your-move' ? (['truthordare', 'deeptalk', 'twotruths', 'draw'].includes(g.kind) ? 'Your turn' : 'Your move')
+    : `${partnerName}'s ${['truthordare', 'deeptalk', 'twotruths', 'draw'].includes(g.kind) ? 'turn' : 'move'}`;
 
   const total = (g.state?.questions || []).length || 10;
   const matches = g.state?.matches || 0;
@@ -148,12 +158,22 @@ export default function GameView({ g, hh, actions, nameOf, me, avatars, onBack, 
   if (g.status === 'done') {
     if (g.kind === 'thisorthat' || g.kind === 'wyr') result = `You matched ${matches} of ${total} ${matches >= 7 ? '💞' : matches >= 4 ? '🙂' : '🙈'}`;
     else if (g.kind === 'neverhave') result = `${matches} of ${total} the same 🙊`;
+    else if (g.kind === 'wordrace' && !g.state?.ended_by) {
+      result = g.winner === me ? `You got it in ${raceText('wordrace', times[me])} 🏆`
+        : g.winner ? `${partnerName} got it in ${raceText('wordrace', times[other])}` : times[me] === 'gave' ? 'Neither of you got it 🫠' : 'Dead heat ⏱️';
+    }
     else if (puzzle && !g.state?.ended_by && g.winner) {
       const [a, b] = [times[me], times[other]];
       const gap = typeof a === 'number' && typeof b === 'number' ? ` by ${clock(Math.abs(a - b))}` : '';
       result = g.winner === me ? `You were faster${gap} 🏆` : `${partnerName} was faster${gap}`;
     }
     else if (puzzle && !g.state?.ended_by) result = times[me] === 'gave' ? 'You both gave up 🫠' : 'Same time, a tie ⏱️';
+    else if (g.kind === 'draw') result = `You guessed ${matches} of ${(g.state?.rounds || []).length} together 🎨`;
+    else if (g.kind === 'deeptalk') result = `You talked through ${(g.state?.log || []).length} questions 💬`;
+    else if (g.kind === 'twotruths' && !g.state?.ended_by) {
+      const sc = g.state?.score || {};
+      result = !g.winner ? `Both great liars: ${sc[me] || 0}–${sc[other] || 0} 😏` : g.winner === me ? 'Best lie detector: you 🕵️' : `${partnerName} spotted more lies 🕵️`;
+    }
     else if (g.kind === 'mostlikely') result = `You agreed on ${matches} of ${total} ${matches >= 7 ? '😂' : '🤔'}`;
     else if (g.kind === 'knowme') {
       result = known[me] > known[other] ? `You know ${partnerName} better 🧠`
@@ -163,13 +183,13 @@ export default function GameView({ g, hh, actions, nameOf, me, avatars, onBack, 
     else if (!g.winner) result = "It's a draw";
     else result = g.winner === me ? 'You won! 🏆' : `${partnerName} won this one`;
   }
-  const resultFirst = QUIZZES.includes(g.kind) || g.kind === 'truthordare'; // their boards become long recaps
+  const resultFirst = QUIZZES.includes(g.kind) || ['truthordare', 'twotruths', 'draw', 'deeptalk'].includes(g.kind); // their boards become long recaps
 
   const resultCard = (
     <div className={`gv-result${g.winner === me ? ' won' : ''}`}>
       <div className="gv-result-title">{result}</div>
       <div className="stack-row center-row">
-        <button type="button" className="btn" onClick={onRematch}>{g.kind === 'truthordare' ? 'Play again' : puzzle ? 'New puzzle' : 'Rematch'}</button>
+        <button type="button" className="btn" onClick={onRematch}>{['truthordare', 'deeptalk', 'draw'].includes(g.kind) ? 'Play again' : g.kind === 'wordrace' ? 'New word' : puzzle ? 'New puzzle' : 'Rematch'}</button>
         <button type="button" className="btn ghost" onClick={onBack}>All games</button>
       </div>
     </div>

@@ -102,7 +102,7 @@ describe('trail', () => {
 
 describe('puzzle races', () => {
   it('start with a puzzle and nothing picked', () => {
-    for (const kind of PUZZLES) {
+    for (const kind of PUZZLES.filter(k => k !== 'wordrace')) {
       const st = initialState(kind, seeded(2));
       expect(st.puzzle).toBeTruthy();
       expect(st.picked).toEqual([]);

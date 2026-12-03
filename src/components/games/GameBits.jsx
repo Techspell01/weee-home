@@ -52,6 +52,36 @@ export function GameArt({ kind, small = false }) {
   }
   if (kind === 'knowme') return <span className={cls} aria-hidden="true"><i>🧠</i><i>💞</i></span>;
   if (kind === 'truthordare') return <span className={cls} aria-hidden="true"><b>Truth</b><em>or</em><b>Dare</b></span>;
+  if (kind === 'gomoku') {
+    const stones = [[1, 1, 'me'], [2, 2, 'me'], [3, 3, 'me'], [4, 4, 'me'], [1, 3, 'them'], [2, 4, 'them'], [3, 1, 'them']];
+    return (
+      <span className={cls} aria-hidden="true">
+        <svg viewBox="0 0 60 60">
+          {[1, 2, 3, 4].map(k => <path key={k} d={`M${6 + k * 9.6} 8v44M8 ${6 + k * 9.6}h44`} stroke="currentColor" strokeOpacity=".16" strokeWidth="1.4" />)}
+          {stones.map(([c, r, who]) => <circle key={`${c}${r}`} cx={6 + c * 9.6} cy={6 + r * 9.6} r="4.3" fill={`var(--${who})`} />)}
+        </svg>
+      </span>
+    );
+  }
+  if (kind === 'draw') return <span className={cls} aria-hidden="true"><i>🎨</i><i>✏️</i></span>;
+  if (kind === 'twotruths') return <span className={`${cls} art-thisorthat`} aria-hidden="true"><b>2 Truths</b><em>and a</em><b>Lie</b></span>;
+  if (kind === 'deeptalk') return <span className={cls} aria-hidden="true"><i>💬</i><i>🤍</i></span>;
+  if (kind === 'wordrace') {
+    const tiles = [['L', 'g'], ['O', 'y'], ['V', 'x'], ['E', 'g']];
+    const fill = { g: '#5BAF7A', y: 'var(--them)', x: 'rgba(255,255,255,.12)' };
+    return (
+      <span className={cls} aria-hidden="true">
+        <svg viewBox="0 0 60 60">
+          {tiles.map(([ch, m], i) => (
+            <g key={i}>
+              <rect x={5 + i * 12.8} y="22" width="11" height="14" rx="3" fill={fill[m]} />
+              <text x={10.5 + i * 12.8} y="32.5" textAnchor="middle" fontSize="9" fontWeight="800" fill="#F4F4F5">{ch}</text>
+            </g>
+          ))}
+        </svg>
+      </span>
+    );
+  }
   if (kind === 'wyr') return <span className={`${cls} art-thisorthat`} aria-hidden="true"><b>Would</b><em>you</em><b>Rather</b></span>;
   if (kind === 'neverhave') return <span className={cls} aria-hidden="true"><i>🙋</i><i>🙅</i></span>;
   if (kind === 'dots') {

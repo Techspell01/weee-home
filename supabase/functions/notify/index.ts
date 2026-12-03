@@ -107,12 +107,13 @@ async function messageFor(table: string, r: Record<string, any>): Promise<{ msg:
       mostlikely: "Who's More Likely To", knowme: 'How Well Do You Know Me', truthordare: 'Truth or Dare', memory: 'Memory Match',
       dots: 'Dots and Boxes', wyr: 'Would You Rather', neverhave: 'Never Have I Ever',
       hearts: 'Hearts', balance: 'Balance', trail: 'Trail', sudoku: 'Mini Sudoku',
+      gomoku: 'Five in a Row', draw: 'Draw & Guess', twotruths: 'Two Truths and a Lie', deeptalk: 'Deep Talk', wordrace: 'Word Race',
     };
     const name = NAMES[r.kind] ?? 'a game';
     const who = await displayName(r.household_id, r.from_user);
-    const turns = ['tictactoe', 'connect4', 'truthordare', 'memory', 'dots'].includes(r.kind);
+    const turns = ['tictactoe', 'connect4', 'truthordare', 'memory', 'dots', 'gomoku', 'draw', 'twotruths', 'deeptalk'].includes(r.kind);
     const quiz = ['thisorthat', 'mostlikely', 'knowme', 'wyr', 'neverhave'].includes(r.kind);
-    const puzzle = ['hearts', 'balance', 'trail', 'sudoku'].includes(r.kind);
+    const puzzle = ['hearts', 'balance', 'trail', 'sudoku', 'wordrace'].includes(r.kind);
     let title = `Your move · ${name}`;
     let body = `${who} just played.`;
     if (r.event === 'challenge') {
@@ -130,6 +131,9 @@ async function messageFor(table: string, r: Record<string, any>): Promise<{ msg:
       body = 'Tap for a rematch';
       if (r.ended_by && r.ended_by === r.from_user) title = `${who} ended ${name}`;
       else if (r.kind === 'thisorthat' || r.kind === 'wyr') title = `💞 You matched ${r.matches ?? 0} of ${r.total || 10}`;
+      else if (r.kind === 'draw') title = `🎨 You guessed ${r.matches ?? 0} drawings together`;
+      else if (r.kind === 'deeptalk') title = `💬 ${who} ended Deep Talk`;
+      else if (r.kind === 'twotruths' && !r.winner) title = `😏 ${name}: a tie`;
       else if (r.kind === 'neverhave') title = `🙊 ${name}: see what you both confessed`;
       else if (puzzle && r.winner === r.to_user) title = `🏆 You were faster at ${name}!`;
       else if (puzzle && r.winner === r.from_user) title = `${who} was faster at ${name}`;

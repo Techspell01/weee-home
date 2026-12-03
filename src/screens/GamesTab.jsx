@@ -1,7 +1,6 @@
 import { useEffect, useState } from 'react';
 import { Avatar, ConfirmButton, Icon } from '../components/ui.jsx';
-import { GAMES, GAME_ORDER, PUZZLES, dotsScore, gameStatus, knowScores, opponentOf, raceTimes, scoreboard } from '../lib/games.js';
-import { clock } from '../lib/puzzles.js';
+import { GAMES, GAME_ORDER, PUZZLES, dotsScore, gameStatus, knowScores, opponentOf, raceText, raceTimes, scoreboard } from '../lib/games.js';
 import { ago } from '../lib/time.js';
 import { newestFirst } from '../lib/rows.js';
 import { GameArt, gameNav } from '../components/games/GameBits.jsx';
@@ -70,8 +69,14 @@ export default function GamesTab({ hh, actions, notify, nameOf, me, now, avatars
     if (g.kind === 'neverhave') return `${g.state?.matches || 0} of ${total} the same`;
     if (PUZZLES.includes(g.kind) && !g.state?.ended_by) {
       const t = raceTimes(g)[me];
-      const mine = typeof t === 'number' ? ` · ${clock(t)}` : '';
+      const mine = typeof t === 'number' ? ` · ${raceText(g.kind, t)}` : '';
       return !g.winner ? `Tie${mine}` : g.winner === me ? `You were faster${mine}` : `${partnerName} was faster${mine}`;
+    }
+    if (g.kind === 'draw') return `Guessed ${g.state?.matches || 0} of ${(g.state?.rounds || []).length} together`;
+    if (g.kind === 'deeptalk') return `Talked through ${(g.state?.log || []).length} questions`;
+    if (g.kind === 'twotruths' && !g.state?.ended_by) {
+      const sc = g.state?.score || {};
+      return `Lies spotted ${sc[me] || 0}–${sc[opponentOf(g, me)] || 0}`;
     }
     if (g.kind === 'dots' && !g.state?.ended_by) {
       const d = dotsScore(g);
