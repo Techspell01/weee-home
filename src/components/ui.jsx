@@ -79,11 +79,11 @@ export function Splash({ text }) {
     <div className="splash" style={{ '--elapsed': `${-Math.round(Math.min(performance.now(), 3000))}ms` }}>
       <svg className="splash-mark" viewBox="0 0 512 512" width="150" height="150" aria-hidden="true">
         <path className="splash-lens" d={LOGO.blob} fill={LOGO.pink} />
-        <path className="splash-rim" d={LOGO.ring} fill="none" stroke={LOGO.ink} strokeWidth="13" strokeLinecap="round" pathLength="1" />
-        <path className="splash-rim two" d={LOGO.ring2} fill="none" stroke={LOGO.ink} strokeWidth="5" strokeLinecap="round" strokeOpacity="0.75" pathLength="1" />
-        <path className="splash-w" d={LOGO.w} fill="none" stroke={LOGO.ink} strokeWidth="34" strokeLinecap="round" strokeLinejoin="round" pathLength="1" />
+        <path className="splash-rim" d={LOGO.ring} fill="none" stroke="var(--ink)" strokeWidth="13" strokeLinecap="round" pathLength="1" />
+        <path className="splash-rim two" d={LOGO.ring2} fill="none" stroke="var(--ink)" strokeWidth="5" strokeLinecap="round" strokeOpacity="0.75" pathLength="1" />
+        <path className="splash-w" d={LOGO.w} fill="none" stroke="#1A1814" strokeWidth="34" strokeLinecap="round" strokeLinejoin="round" pathLength="1" />
         <path className="splash-pop" d={LOGO.heart} fill={LOGO.heartFill} stroke={LOGO.ink} strokeWidth="9" strokeLinejoin="round" />
-        <path className="splash-pop late" d={LOGO.sparkle} fill="none" stroke={LOGO.ink} strokeWidth="9" strokeLinecap="round" />
+        <path className="splash-pop late" d={LOGO.sparkle} fill="none" stroke="var(--ink)" strokeWidth="9" strokeLinecap="round" />
       </svg>
       <div className="splash-name">Weee</div>
       {text && <p className="splash-text">{text}</p>}

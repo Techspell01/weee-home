@@ -5,6 +5,7 @@ import { Avatar, ConfirmButton } from '../components/ui.jsx';
 import PushSettings from '../components/PushSettings.jsx';
 import { haptic, hapticsEnabled, hapticsSupported, setHapticsEnabled } from '../lib/haptics.js';
 import { playSound, setSoundsEnabled, soundsEnabled } from '../lib/sounds.js';
+import { getTheme, setTheme } from '../lib/theme.js';
 
 export default function Settings({ household, me, myName, hh, actions, nameOf, notify, onLeft, onHouseholdChanged, avatars = {} }) {
   const [displayName, setDisplayName] = useState(myName);
@@ -14,6 +15,7 @@ export default function Settings({ household, me, myName, hh, actions, nameOf, n
   const [houseName, setHouseName] = useState(household.name);
   const [vibrate, setVibrate] = useState(hapticsEnabled);
   const [sounds, setSounds] = useState(soundsEnabled);
+  const [theme, setThemeChoice] = useState(getTheme);
   const [since, setSince] = useState(household.together_since || '');
   const [uploading, setUploading] = useState(false);
   const fileRef = useRef(null);
@@ -86,6 +88,19 @@ export default function Settings({ household, me, myName, hh, actions, nameOf, n
         <label className="field"><span>Household name</span><input id="houseRename" maxLength={60} value={houseName} onChange={e => setHouseName(e.target.value)} /></label>
         <button className="btn ghost">Rename household</button>
       </form>
+
+      <div className="label">Look</div>
+      <div className="theme-pick" role="radiogroup" aria-label="Light or dark">
+        {[['light', 'Light', 'Ink on paper'], ['dark', 'Dark', 'Chalkboard'], ['auto', 'Auto', 'Like my phone']].map(([key, label, sub]) => (
+          <button key={key} type="button" role="radio" aria-checked={theme === key} className="theme-opt"
+            onClick={() => { setTheme(key); setThemeChoice(key); haptic('select'); }}>
+            <span className={`theme-swatch ${key}`} aria-hidden="true" />
+            <b>{label}</b>
+            <span className="meta">{sub}</span>
+          </button>
+        ))}
+      </div>
+      <p className="hint">Saved on this phone only, so you can each pick your own.</p>
 
       <div className="label">Notifications</div>
       <PushSettings householdId={household.id} notify={notify} />
