@@ -1905,3 +1905,11 @@ input::placeholder, textarea::placeholder { color: var(--faint); }
 .day-title { font-size: 24px; line-height: 1.15; }
 .day-title .tone { color: var(--muted); }
 .auth-card { padding: 24px 20px; }
+/* doodle start screen: blob pops, the pen draws the circle and the W, then the heart */
+.splash-lens { transform-origin: 266px 268px; transform-box: view-box; }
+.splash-rim { filter: none; }
+.splash-rim.two { animation-delay: calc(var(--elapsed) + 300ms); }
+.splash-pop { transform-box: fill-box; transform-origin: center; animation: splash-pop .45s cubic-bezier(.34, 1.56, .64, 1) both; animation-delay: calc(var(--elapsed) + 820ms); }
+.splash-pop.late { animation-delay: calc(var(--elapsed) + 950ms); }
+@keyframes splash-pop { from { transform: scale(0) rotate(-20deg); opacity: 0; } to { transform: none; opacity: 1; } }
+@media (prefers-reduced-motion: reduce) { .splash-pop { animation: none; } }

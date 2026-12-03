@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
+import { LOGO } from '../lib/logo.js';
 import { WHERE_REPLIES, noteFor } from '../lib/notes.js';
 
 const svg = (children, size = 18, extra = {}) => (
@@ -76,19 +77,13 @@ export function Toasts({ toasts }) {
 export function Splash({ text }) {
   return (
     <div className="splash" style={{ '--elapsed': `${-Math.round(Math.min(performance.now(), 3000))}ms` }}>
-      <svg className="splash-mark" viewBox="0 0 200 200" width="132" height="132" aria-hidden="true">
-        <defs>
-          <linearGradient id="splashRim" x1="0" y1="0" x2="1" y2="1">
-            <stop offset="0" stopColor="#ff6060" /><stop offset="0.25" stopColor="#ffd65a" />
-            <stop offset="0.5" stopColor="#60ffaa" /><stop offset="0.75" stopColor="#5ab4ff" /><stop offset="1" stopColor="#c478ff" />
-          </linearGradient>
-          <radialGradient id="splashLens" cx="0.5" cy="0.15" r="0.9">
-            <stop offset="0" stopColor="#fff" stopOpacity="0.22" /><stop offset="0.6" stopColor="#fff" stopOpacity="0.04" /><stop offset="1" stopColor="#fff" stopOpacity="0.02" />
-          </radialGradient>
-        </defs>
-        <circle className="splash-lens" cx="104" cy="104" r="78" fill="#FFE3EA" />
-        <circle className="splash-rim" cx="100" cy="100" r="77" fill="none" stroke="#1A1814" strokeWidth="4" strokeDasharray="1" pathLength="1" style={{ filter: 'none' }} />
-        <path className="splash-w" d="M60 76 L78 128 L100 92 L122 128 L140 76" fill="none" stroke="#F2557A" strokeWidth="12" strokeLinecap="round" strokeLinejoin="round" pathLength="1" />
+      <svg className="splash-mark" viewBox="0 0 512 512" width="150" height="150" aria-hidden="true">
+        <path className="splash-lens" d={LOGO.blob} fill={LOGO.pink} />
+        <path className="splash-rim" d={LOGO.ring} fill="none" stroke={LOGO.ink} strokeWidth="13" strokeLinecap="round" pathLength="1" />
+        <path className="splash-rim two" d={LOGO.ring2} fill="none" stroke={LOGO.ink} strokeWidth="5" strokeLinecap="round" strokeOpacity="0.75" pathLength="1" />
+        <path className="splash-w" d={LOGO.w} fill="none" stroke={LOGO.ink} strokeWidth="34" strokeLinecap="round" strokeLinejoin="round" pathLength="1" />
+        <path className="splash-pop" d={LOGO.heart} fill={LOGO.heartFill} stroke={LOGO.ink} strokeWidth="9" strokeLinejoin="round" />
+        <path className="splash-pop late" d={LOGO.sparkle} fill="none" stroke={LOGO.ink} strokeWidth="9" strokeLinecap="round" />
       </svg>
       <div className="splash-name">Weee</div>
       {text && <p className="splash-text">{text}</p>}
