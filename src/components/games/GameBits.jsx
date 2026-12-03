@@ -52,6 +52,72 @@ export function GameArt({ kind, small = false }) {
   }
   if (kind === 'knowme') return <span className={cls} aria-hidden="true"><i>🧠</i><i>💞</i></span>;
   if (kind === 'truthordare') return <span className={cls} aria-hidden="true"><b>Truth</b><em>or</em><b>Dare</b></span>;
+  if (kind === 'wyr') return <span className={`${cls} art-thisorthat`} aria-hidden="true"><b>Would</b><em>you</em><b>Rather</b></span>;
+  if (kind === 'neverhave') return <span className={cls} aria-hidden="true"><i>🙋</i><i>🙅</i></span>;
+  if (kind === 'dots') {
+    const d = [10, 23.3, 36.6, 50];
+    return (
+      <span className={cls} aria-hidden="true">
+        <svg viewBox="0 0 60 60">
+          <rect x="10" y="10" width="13.3" height="13.3" fill="var(--me)" fillOpacity=".35" />
+          <rect x="36.6" y="23.3" width="13.4" height="13.3" fill="var(--them)" fillOpacity=".35" />
+          <path d="M10 10h13.3v13.3H10z" fill="none" stroke="var(--me)" strokeWidth="2.6" strokeLinejoin="round" />
+          <path d="M36.6 23.3H50v13.3H36.6z" fill="none" stroke="var(--them)" strokeWidth="2.6" strokeLinejoin="round" />
+          <path d="M23.3 36.6v13.4M36.6 50H50" stroke="currentColor" strokeOpacity=".5" strokeWidth="2.6" strokeLinecap="round" />
+          {d.flatMap(x => d.map(y => <circle key={`${x}${y}`} cx={x} cy={y} r="2.6" fill="currentColor" />))}
+        </svg>
+      </span>
+    );
+  }
+  if (kind === 'hearts') {
+    const fills = ['#6B3A4C', '#6E5232', '#3E5A45', '#394A6B'];
+    return (
+      <span className={cls} aria-hidden="true">
+        <svg viewBox="0 0 60 60">
+          {[0, 1, 2, 3].flatMap(r => [0, 1, 2, 3].map(c => <rect key={`${r}${c}`} x={8 + c * 11} y={8 + r * 11} width="11" height="11" fill={fills[(r < 2 ? 0 : 2) + (c < 2 ? 0 : 1)]} />))}
+          <path d="M8 30h44M30 8v44" stroke="#0A0A0B" strokeWidth="1.6" />
+          <text x="13.5" y="17.5" textAnchor="middle" fontSize="9" fill="#F4F4F5">♥</text>
+          <text x="46.5" y="28.5" textAnchor="middle" fontSize="9" fill="#F4F4F5">♥</text>
+          <text x="24.5" y="50.5" textAnchor="middle" fontSize="9" fill="#F4F4F5">♥</text>
+        </svg>
+      </span>
+    );
+  }
+  if (kind === 'balance') {
+    const grid = [[1, 2, 2, 1], [2, 1, 1, 2], [1, 1, 2, 2], [2, 2, 1, 1]];
+    return (
+      <span className={cls} aria-hidden="true">
+        <svg viewBox="0 0 60 60">
+          {grid.flatMap((row, r) => row.map((v, c) => <circle key={`${r}${c}`} cx={12 + c * 12} cy={12 + r * 12} r="4.4" fill={v === 1 ? 'var(--me)' : 'var(--them)'} />))}
+          <text x="24" y="15.5" textAnchor="middle" fontSize="9" fontWeight="800" fill="currentColor" fillOpacity=".75">×</text>
+        </svg>
+      </span>
+    );
+  }
+  if (kind === 'trail') {
+    return (
+      <span className={cls} aria-hidden="true">
+        <svg viewBox="0 0 60 60">
+          <path d="M14 14H46V26H14V38H46V46" fill="none" stroke="var(--me)" strokeWidth="5" strokeLinecap="round" strokeLinejoin="round" />
+          <circle cx="14" cy="14" r="6.5" fill="#F4F4F5" /><text x="14" y="17.3" textAnchor="middle" fontSize="9" fontWeight="800" fill="#0A0A0B">1</text>
+          <circle cx="46" cy="46" r="6.5" fill="#F4F4F5" /><text x="46" y="49.3" textAnchor="middle" fontSize="9" fontWeight="800" fill="#0A0A0B">2</text>
+        </svg>
+      </span>
+    );
+  }
+  if (kind === 'sudoku') {
+    return (
+      <span className={cls} aria-hidden="true">
+        <svg viewBox="0 0 60 60">
+          <rect x="8" y="8" width="44" height="44" rx="6" fill="none" stroke="currentColor" strokeOpacity=".3" strokeWidth="1.6" />
+          <path d="M30 8v44M8 23h44M8 37.5h44" stroke="currentColor" strokeOpacity=".3" strokeWidth="1.6" />
+          <text x="19" y="20" textAnchor="middle" fontSize="10" fontWeight="800" fill="currentColor">3</text>
+          <text x="41" y="34.5" textAnchor="middle" fontSize="10" fontWeight="800" fill="var(--me)">6</text>
+          <text x="19" y="49" textAnchor="middle" fontSize="10" fontWeight="800" fill="var(--them)">1</text>
+        </svg>
+      </span>
+    );
+  }
   return <span className={cls} aria-hidden="true"><b>This</b><em>or</em><b>That</b></span>;
 }
 

@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { Avatar, ConfirmButton, Icon } from '../components/ui.jsx';
-import { GAMES, GAME_ORDER, gameStatus, knowScores, opponentOf, scoreboard } from '../lib/games.js';
+import { GAMES, GAME_ORDER, PUZZLES, dotsScore, gameStatus, knowScores, opponentOf, raceTimes, scoreboard } from '../lib/games.js';
+import { clock } from '../lib/puzzles.js';
 import { ago } from '../lib/time.js';
 import { newestFirst } from '../lib/rows.js';
 import { GameArt, gameNav } from '../components/games/GameBits.jsx';
@@ -60,11 +61,23 @@ export default function GamesTab({ hh, actions, notify, nameOf, me, now, avatars
     : board.me > board.them ? 'You lead' : board.them > board.me ? `${partnerName} leads` : 'All square';
   const chip = g => {
     const s = gameStatus(g, me);
+    if (PUZZLES.includes(g.kind)) return s === 'your-move' ? <span className="g-chip mine">Your go</span> : <span className="g-chip">{partnerName} solving</span>;
     return s === 'your-move' ? <span className="g-chip mine">Your move</span> : <span className="g-chip">{partnerName}'s move</span>;
   };
   const resultLine = g => {
     const total = (g.state?.questions || []).length || 10;
-    if (g.kind === 'thisorthat') return `Matched ${g.state?.matches || 0} of ${total}`;
+    if (g.kind === 'thisorthat' || g.kind === 'wyr') return `Matched ${g.state?.matches || 0} of ${total}`;
+    if (g.kind === 'neverhave') return `${g.state?.matches || 0} of ${total} the same`;
+    if (PUZZLES.includes(g.kind) && !g.state?.ended_by) {
+      const t = raceTimes(g)[me];
+      const mine = typeof t === 'number' ? ` · ${clock(t)}` : '';
+      return !g.winner ? `Tie${mine}` : g.winner === me ? `You were faster${mine}` : `${partnerName} was faster${mine}`;
+    }
+    if (g.kind === 'dots' && !g.state?.ended_by) {
+      const d = dotsScore(g);
+      if (!g.winner) return `Draw, ${d[me]} boxes each`;
+      return g.winner === me ? `You won ${d[me]}–${d[opponentOf(g, me)]}` : `${partnerName} won ${d[opponentOf(g, me)]}–${d[me]}`;
+    }
     if (g.kind === 'mostlikely') return `Agreed on ${g.state?.matches || 0} of ${total}`;
     if (g.kind === 'knowme') {
       const k = knowScores(g);
@@ -121,9 +134,10 @@ export default function GamesTab({ hh, actions, notify, nameOf, me, now, avatars
       </>}
 
       {/* ---- the games ---- */}
-      {[['play', 'Play together'], ['us', 'Just for you two']].map(([group, title]) => (
+      {[['play', 'Play together'], ['us', 'Just for you two'], ['puzzle', 'Puzzle race', 'Same puzzle for both of you. Fastest time wins.']].map(([group, title, note]) => (
         <div key={group}>
           <div className="label">{title}</div>
+          {note && <p className="hint games-note">{note}</p>}
           <div className="games-grid">
             {GAME_ORDER.filter(kind => GAMES[kind].group === group).map(kind => {
               const g = activeOf(kind);

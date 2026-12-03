@@ -53,8 +53,9 @@ export default function ThisOrThat({ g, me, partnerName, actions, myPicks }) {
         </div>
       )}
 
+      {q && g.kind === 'wyr' && <div className="ml-eyebrow tot-eyebrow">Would you rather…</div>}
       {q && (
-        <div className="tot-card" key={g.round}>
+        <div className={`tot-card${g.kind === 'wyr' ? ' wyr' : ''}`} key={g.round}>
           {['a', 'b'].map((k, idx) => {
             const [text, emoji] = splitOption(q[idx]);
             return (

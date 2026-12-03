@@ -1,4 +1,5 @@
 // Games for two: the rules live here so both phones agree on every move.
+import { PUZZLE_KINDS, makePuzzle } from './puzzles.js';
 
 export const GAMES = {
   tictactoe: { name: 'Tic Tac Toe', blurb: 'Three in a row. Quick and classic.', turns: true, group: 'play' },
@@ -9,12 +10,25 @@ export const GAMES = {
   mostlikely: { name: "Who's More Likely To", blurb: 'Point at each other. Secretly.', turns: false, group: 'us' },
   knowme: { name: 'How Well Do You Know Me', blurb: 'Answer about you, guess about them.', turns: false, group: 'us' },
   truthordare: { name: 'Truth or Dare', blurb: 'Sweet, silly and a little brave.', turns: true, group: 'us' },
+  dots: { name: 'Dots and Boxes', blurb: 'Close a box, keep your turn.', turns: true, group: 'play' },
+  wyr: { name: 'Would You Rather', blurb: 'Ten tough choices. Do you agree?', turns: false, group: 'us' },
+  neverhave: { name: 'Never Have I Ever', blurb: 'Confess, then see what they said.', turns: false, group: 'us' },
+  hearts: { name: 'Hearts', blurb: 'One heart per row, column and colour.', turns: false, group: 'puzzle', puzzle: true },
+  balance: { name: 'Balance', blurb: 'Half pink, half gold. No three in a row.', turns: false, group: 'puzzle', puzzle: true },
+  trail: { name: 'Trail', blurb: 'Join the numbers. Fill every square.', turns: false, group: 'puzzle', puzzle: true },
+  sudoku: { name: 'Mini Sudoku', blurb: '1 to 6 in every row, column and box.', turns: false, group: 'puzzle', puzzle: true },
 };
-export const GAME_ORDER = ['tictactoe', 'connect4', 'memory', 'rps', 'thisorthat', 'mostlikely', 'knowme', 'truthordare'];
+export const GAME_ORDER = [
+  'tictactoe', 'connect4', 'memory', 'dots', 'rps',
+  'thisorthat', 'wyr', 'mostlikely', 'knowme', 'neverhave', 'truthordare',
+  'hearts', 'balance', 'trail', 'sudoku',
+];
+// Puzzle races: the same puzzle for both of you, fastest time wins.
+export const PUZZLES = PUZZLE_KINDS;
 // Games with a winner (they count on the scoreboard).
-export const COMPETITIVE = ['tictactoe', 'connect4', 'memory', 'rps'];
+export const COMPETITIVE = ['tictactoe', 'connect4', 'memory', 'rps', 'dots', ...PUZZLES];
 // Hidden "a or b" question games, revealed round by round.
-export const QUIZZES = ['thisorthat', 'mostlikely', 'knowme'];
+export const QUIZZES = ['thisorthat', 'mostlikely', 'knowme', 'wyr', 'neverhave'];
 
 export const opponentOf = (g, me) => (g.created_by === me ? g.opponent : g.created_by);
 // The person who was challenged moves first (seat 1); the challenger is seat 2.
@@ -29,6 +43,10 @@ export function initialState(kind, rand = Math.random) {
   if (kind === 'truthordare') return { card: null, log: [], used: [] };
   if (kind === 'mostlikely') return { questions: pickFrom(MOST_LIKELY, 10, rand), rounds: [], matches: 0, picked: [] };
   if (kind === 'knowme') return { questions: pickFrom(KNOW_ME, 10, rand), rounds: [], matches: 0, picked: [] };
+  if (kind === 'wyr') return { questions: pickFrom(WOULD_RATHER, 10, rand), rounds: [], matches: 0, picked: [] };
+  if (kind === 'neverhave') return { questions: pickFrom(NEVER_HAVE, 10, rand), rounds: [], matches: 0, picked: [] };
+  if (kind === 'dots') return { lines: Array(DOTS_LINES).fill(0), boxes: Array(DOTS * DOTS).fill(0) };
+  if (PUZZLE_KINDS.includes(kind)) return { puzzle: makePuzzle(kind, rand), rounds: [], picked: [] };
   return { questions: pickQuestions(10, rand), rounds: [], matches: 0, picked: [] };
 }
 
@@ -119,6 +137,15 @@ export const QUESTIONS = [
   ['Trek 🥾', 'Resort 🏝️'], ['Shopping 🛍️', 'Window shopping 👀'], ['Morning cuddles ☀️', 'Late-night talks 🌙'],
   ['Board games 🎲', 'Video games 🎮'], ['Old songs 📻', 'New songs 🎧'], ['Tidy 🧹', 'Cosy mess 🧺'],
   ['Save it 💰', 'Spend it 💸'], ['Sea food 🦐', 'Veg thali 🥗'],
+  ['Sneakers 👟', 'Sandals 🩴'], ['Hoodie 🧥', 'T-shirt 👕'], ['Pani puri 🥟', 'Momos 🥟'], ['Chai 🫖', 'Cold coffee 🧋'],
+  ['Pets 🐾', 'Plants 🪴'], ['Concert 🎸', 'Theatre 🎭'], ['Bike ride 🏍️', 'Car ride 🚙'], ['Lake 🛶', 'Waterfall 💦'],
+  ['Selfie 🤳', 'Someone else clicks 📷'], ['Big party 🎊', 'Just us two 💑'], ['Ice cream in rain 🍦', 'Hot soup in winter 🍲'],
+  ['Kerala sadya 🍌', 'Hyderabadi biryani 🍗'], ['Morning walk 🚶', 'Evening walk 🌆'], ['Comedy 😂', 'Thriller 🔪'],
+  ['Handwritten note ✍️', 'Long text 📱'], ['Rings 💍', 'Watches ⌚'], ['Mango 🥭', 'Strawberry 🍓'], ['Train 🚆', 'Bus 🚌'],
+  ['Fries 🍟', 'Nachos 🌮'], ['Cuddle in 🛌', 'Brunch out 🥞'], ['Old photos 🖼️', 'New memories 🎞️'], ['Puzzles 🧩', 'Sports ⚽'],
+  ['Midnight snack 🍪', 'Early breakfast 🍳'], ['Hill station 🌲', 'Houseboat 🛥️'], ['Fairy lights ✨', 'Candles 🕯️'],
+  ['Surprise date 🎈', 'Planned date 📅'], ['Instagram 📷', 'WhatsApp status 💬'], ['Pasta 🍝', 'Noodles 🍜'],
+  ['Spa day 💆', 'Adventure day 🪂'], ['Black 🖤', 'White 🤍'],
 ];
 
 export const pickQuestions = (n = 10, rand = Math.random) => pickFrom(QUESTIONS, n, rand);
@@ -133,6 +160,13 @@ export const MOST_LIKELY = [
   'binge a whole series in one night 📺', 'forget where they parked 🚗', 'get hangry 🍔', 'sing in the shower 🚿',
   'adopt a pet without asking 🐶', 'wake up first ☀️', 'make the first move 💋', 'get jealous 😒',
   'remember every little date 📅', 'take 100 selfies for one photo 🤳', 'order the same dish every time 🍛', 'win an argument 🏆',
+  'leave the lights on 💡', 'cry over a pet video 🐕', 'go viral 📈', 'forget to reply for a day 📵',
+  'eat dessert before dinner 🍰', 'fall asleep on a call 📞', 'get scared in a horror movie 👻', 'overpack for a trip 🧳',
+  'say "five more minutes" ⏰', 'start a new hobby and quit in a week 🎨', 'talk to the pets like babies 🐱', 'lose the TV remote 📺',
+  'get a tattoo on a whim 🖋️', 'cancel plans to stay in 🛋️', 'cry at a wedding 💒', 'be the drama queen 👑',
+  'spend an hour choosing what to watch 🍿', 'hide snacks 🍫', 'stalk an ex online 🕵️', 'send a risky text 😳',
+  'trip over nothing 🤸', 'burst out laughing at the wrong time 🤭', 'make friends in a queue 👋', 'forget their own password 🔐',
+  'plan the whole vacation 🗺️', 'eat street food on day one of a diet 🌯', 'get sunburnt on a beach day ☀️', 'say I love you first 💌',
 ];
 export const likelyUser = (g, pick) => (pick === 'a' ? g.created_by : g.opponent);
 export const likelyPick = (g, userId) => (userId === g.created_by ? 'a' : 'b');
@@ -145,6 +179,11 @@ export const KNOW_ME = [
   ['Dance at parties 💃', 'Eat at parties 🍕'], ['Battery full 🔋', 'Battery dying 🪫'], ['Cook 🍳', 'Wash dishes 🧽'], ['Scream 😱', 'Happy tears 🥹'],
   ['Horror movies 👻', 'Rom-coms 💘'], ['Window shopping 👀', 'Online shopping 📦'], ['Mountains 🏔️', 'Beach 🏖️'], ['Gold 💛', 'Silver 🤍'],
   ['Monsoon 🌧️', 'Winter ❄️'], ['Tea 🍵', 'Coffee ☕'], ['Plan the day 🗓️', 'Wing it 🌊'], ['Save money 💰', 'Treat myself 💸'],
+  ['Sleep on the left ⬅️', 'Sleep on the right ➡️'], ['Snore 😪', 'Sleep talk 💬'], ['Morning person 🌞', 'Night person 🌚'], ['Fries 🍟', 'Salad 🥗'],
+  ['Introvert 🫣', 'Extrovert 🥳'], ['Cold hands 🥶', 'Warm hands 🔥'], ['Hate being late ⏱️', 'Always late 🐢'], ['Spicy level: mild 🫑', 'Spicy level: fire 🌶️'],
+  ['Messy room 🧺', 'Neat room 🧹'], ['Sing in the car 🎤', 'Silent driver 🤫'], ['Read the ending first 📖', 'Never spoil it 🙊'], ['Bargain hunter 🏷️', 'Pay full price 💳'],
+  ['Hungry when sad 🍕', 'No appetite when sad 🥀'], ['Cry when angry 😢', 'Shout when angry 😤'], ['Remember birthdays 🎂', 'Need reminders 📅'], ['Sweet talker 🍯', 'Shows it with actions 🛠️'],
+  ['Dog person 🐕', 'Cat person 🐈'], ['Beach sunset 🌅', 'Hilltop sunrise ⛰️'], ['Hates mornings 😩', 'Loves mornings 🐓'], ['Takes forever to get ready 💄', 'Ready in 5 minutes ⚡'],
 ];
 export const knowSubject = (g, round) => (round % 2 === 1 ? g.opponent : g.created_by);
 // How many guesses each of you got right (you score when the question is about the other person).
@@ -169,6 +208,12 @@ export const TRUTHS = [
   "What's your guilty-pleasure song? 🎧", 'Which of my outfits is your favourite? 👗', 'What do I do that makes you smile instantly? 😊',
   'What would your wedding speech about me say, in one line? 💍', "What's a tiny thing I do that you love? 🫶", 'Who fell first, really? 😏',
   'What would you change about our first meeting? ⏪',
+  'What is a dream you have never said out loud? 🌠', 'What was the moment you felt closest to me? 🤍', "What's the funniest fight we've had? 😂",
+  'What would your perfect day with me look like? ☀️', 'Which song would play when I walk into a room? 🎵', "What's one thing you want us to try together? 🧗",
+  'What made you laugh the hardest this week? 🤣', 'Which of my friends do you like the most? 👯', 'If I were a food, what would I be? 🍩',
+  "What's a lie you told me that you'd like to take back? 🤥", 'What do you miss most when we are apart? 🥺', 'Which celebrity do you think I look like? 🌟',
+  'What do you think our kids would be like? 👶', "What's your favourite thing about our home? 🏡", 'What would you do if you won ₹1 crore tomorrow? 💰',
+  'What is my most attractive habit? 😍', 'Which movie couple are we most like? 🎞️', "What's the nicest thing a stranger has said to you? 💬",
 ];
 export const DARES = [
   'Send me a voice note singing our song 🎤', 'Send your most unflattering selfie 🤳', 'Text me your best pickup line 😏',
@@ -179,6 +224,13 @@ export const DARES = [
   'Send a voice note of your evil laugh 😈', 'Draw me in 30 seconds and send it 🎨', 'Send me a song you think I should hear 🎵',
   "Give me a compliment you've never said before 🌟", 'Text me in all caps for the next 10 messages 📣', "Send a selfie with your best 'model' face 💅",
   'Teach me one word in a language you like 🌍', 'Tell our love story in 15 seconds, as a voice note 🎬', 'Send a photo of your messiest corner 🧺',
+  'Send a selfie making the face I make when I am angry 😠', 'Change your WhatsApp status to something about me for an hour 💬',
+  'Record yourself saying a tongue twister 3 times fast 👅', 'Send a voice note of you narrating your day like a documentary 🦁',
+  'Make up a short song with my name in it 🎶', 'Send me a screenshot of your most recent search 🔎', 'Show me your best dance move on video 🕺',
+  'Write my name on your hand and send a photo ✋', 'Send me a recipe we should cook together 🍲', 'Describe our first date in exactly 10 words 🔟',
+  'Text me five things that make you think of me 🖐️', 'Send a selfie with the funniest filter you can find 🐶', 'Plank for 30 seconds and send proof 🧘',
+  'Do a dramatic movie-style proposal speech by voice note 💍', 'Send a photo of something that is the same colour as my eyes 👀',
+  'Recreate one of our old photos, alone, and send it 📸', 'Speak only in questions for the next 5 messages ❓', 'Send me your current mood as a GIF 🎞️',
 ];
 const cardBank = type => (type === 'truth' ? TRUTHS : DARES);
 export const cardText = card => (card ? cardBank(card.type)[card.i] || '' : '');
@@ -242,6 +294,85 @@ export function memoryPairs(g) {
   return out;
 }
 
+// ---------- Would You Rather (a or b, like This or That) ----------
+export const WOULD_RATHER = [
+  ['Travel the world together 🌍', 'Build a dream home 🏡'], ['Read my mind 🧠', 'Know my past 📜'], ['Only text for a week 💬', 'Only call for a week 📞'],
+  ['Live by the beach 🏖️', 'Live in the hills 🏔️'], ['Never use social media 📵', 'Never watch movies 🎬'], ['Have a cook at home 👨‍🍳', 'Have a cleaner at home 🧹'],
+  ['Relive our first date 💞', 'See our future 🔮'], ['Win a trip for two ✈️', 'Win a year of food 🍱'], ['Be famous together 🌟', 'Be secretly rich 💰'],
+  ['Give up chocolate 🍫', 'Give up coffee ☕'], ['Always be 10 minutes late ⏰', 'Always be 20 minutes early 🕰️'], ['Sing every word 🎤', 'Dance everywhere you walk 💃'],
+  ['Have a pet tiger 🐯', 'Have a pet penguin 🐧'], ['Time travel to the past ⏪', 'Time travel to the future ⏩'], ['A road trip with no map 🗺️', 'A cruise with no phone 🚢'],
+  ['Know every language 🌐', 'Play every instrument 🎹'], ['Only eat Kerala food 🍛', 'Only eat Chinese food 🥡'], ['Spend a day as each other 🔁', 'Spend a day invisible 👻'],
+  ['Breakfast in Paris 🥐', 'Dinner in Tokyo 🍣'], ['Have a robot helper 🤖', 'Have a flying car 🚁'], ['Always say what you think 🗯️', 'Never speak again 🤐'],
+  ['Watch only rom-coms 💘', 'Watch only action 💥'], ['Live without music 🔇', 'Live without TV 📺'], ['Have a surprise party 🎉', 'Have a quiet birthday 🎂'],
+  ['Lose your phone 📱', 'Lose your wallet 👛'], ['Be a great cook 🍳', 'Be a great singer 🎙️'], ['Go skydiving together 🪂', 'Go scuba diving together 🤿'],
+  ['Have endless free flights 🛫', 'Have endless free food 🍕'], ['Camp under the stars ⛺', 'Stay in a fancy hotel 🏨'], ['Forget my birthday 🎈', 'Forget our anniversary 💍'],
+  ['Be stuck in a lift with me 🛗', 'Be stuck on an island with me 🏝️'], ['Get a puppy now 🐶', 'Get a kitten now 🐱'], ['Only wear pink 💗', 'Only wear gold 💛'],
+  ['Morning date 🌅', 'Midnight date 🌙'], ['Write a love letter 💌', 'Get a love letter 📬'], ['Eat ice cream every day 🍨', 'Eat pizza every day 🍕'],
+];
+
+// ---------- Never Have I Ever: 'a' = I have, 'b' = never ----------
+export const NEVER_HAVE = [
+  'stalked my partner online before we met 🕵️', 'pretended to like a gift 🎁', 'fallen asleep on a date 😴', 'cried at a cartoon 🥲',
+  'sent a text to the wrong person 📲', 'laughed so hard I cried 😂', 'eaten food off the floor 🍪', 'lied about my age 🎂',
+  'forgotten someone\'s name right after meeting them 🤔', 'sung karaoke in public 🎤', 'binge-watched a show in one day 📺', 'gone on a solo trip 🎒',
+  'eaten a whole pizza alone 🍕', 'cheated in a board game 🎲', 'dyed my hair a wild colour 🌈', 'ridden a horse 🐴',
+  'been on TV 📺', 'skipped a class to sleep 🛏️', 'gotten lost in my own city 🗺️', 'read my partner\'s chats 📱',
+  'had a crush on a teacher 🍎', 'pretended to be sick to skip something 🤒', 'fallen in public 🤸', 'bought something just because it was on sale 🏷️',
+  'cried in a movie theatre 🎬', 'walked into a glass door 🚪', 'danced in the rain 🌧️', 'kept a gift I was told to share 🍫',
+  'forgotten an important date 📅', 'texted someone at 3 AM 🌙', 'ghosted someone 👻', 'won a competition 🏆',
+  'cooked a full meal from scratch 🍲', 'regifted a present 🎀', 'been jealous of my partner\'s friend 😒', 'written a poem for someone ✍️',
+];
+
+// ---------- Dots and Boxes: a 4×4 grid of boxes ----------
+// Lines 0–19 run across (row r, col c → r*4+c), lines 20–39 run down (row r, col c → 20 + r*5+c).
+export const DOTS = 4;
+export const DOTS_LINES = 2 * DOTS * (DOTS + 1);
+export const dotsAcross = (r, c) => r * DOTS + c;
+export const dotsDown = (r, c) => DOTS * (DOTS + 1) + r * (DOTS + 1) + c;
+export const boxSides = b => {
+  const r = Math.floor(b / DOTS), c = b % DOTS;
+  return [dotsAcross(r, c), dotsAcross(r + 1, c), dotsDown(r, c), dotsDown(r, c + 1)];
+};
+// The boxes a line borders.
+export function boxesOfLine(line) {
+  const out = [];
+  for (let b = 0; b < DOTS * DOTS; b++) if (boxSides(b).includes(line)) out.push(b);
+  return out;
+}
+// Draw a line: close a box and you go again; the board full ends the game.
+export function dotsMove(g, me, line) {
+  const st = g.state || {};
+  const lines = (st.lines || Array(DOTS_LINES).fill(0)).slice();
+  const boxes = (st.boxes || Array(DOTS * DOTS).fill(0)).slice();
+  if (lines[line]) return null;
+  const seat = seatOf(g, me);
+  lines[line] = seat;
+  const closed = boxesOfLine(line).filter(b => !boxes[b] && boxSides(b).every(l => lines[l]));
+  closed.forEach(b => { boxes[b] = seat; });
+  const finished = boxes.every(Boolean);
+  const mine = boxes.filter(b => b === seat).length;
+  const theirs = boxes.filter(b => b && b !== seat).length;
+  return {
+    state: { ...st, lines, boxes, last: line, closed },
+    turn: finished ? null : closed.length ? me : opponentOf(g, me),
+    status: finished ? 'done' : 'active',
+    winner: !finished || mine === theirs ? null : mine > theirs ? me : opponentOf(g, me),
+  };
+}
+export function dotsScore(g) {
+  const out = { [g.created_by]: 0, [g.opponent]: 0 };
+  (g.state?.boxes || []).forEach(b => { if (b) out[userAtSeat(g, b)]++; });
+  return out;
+}
+
+// ---------- Puzzle races ----------
+// Each finisher sends their time in seconds ('gave' if they gave up); the database reveals both together.
+export function raceTimes(g) {
+  const r = (g.state?.rounds || [])[0] || {};
+  const read = uid => (r[uid] === undefined ? null : r[uid] === 'gave' ? 'gave' : Number(r[uid]));
+  return { [g.created_by]: read(g.created_by), [g.opponent]: read(g.opponent) };
+}
+
 // ---------- where things stand ----------
 // 'your-move' | 'their-move' | 'done'
 export function gameStatus(g, me) {
@@ -255,6 +386,7 @@ export function scoreboard(games, me) {
   const out = { me: 0, them: 0, draws: 0, played: 0 };
   for (const g of games) {
     if (g.status !== 'done' || !COMPETITIVE.includes(g.kind)) continue;
+    if (g.state?.ended_by && !g.winner) continue; // a puzzle ended before anyone finished
     out.played++;
     if (!g.winner) out.draws++;
     else if (g.winner === me) out.me++;
