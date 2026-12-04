@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import {
-  DEEP, DRAW_ROUNDS, GOMOKU_N, TT_ROUNDS, WORDS, deepDone, deepDraw, deepText, drawResult, drawSend, gomokuResult,
-  sameWord, ttGuess, ttWrite, wordMarks, wordScore, wordScoreParts,
+  DEEP, DRAW_ROUNDS, GOMOKU_N, TT_ROUNDS, deepDone, deepDraw, deepText, drawResult, drawSend, gomokuResult,
+  sameWord, ttGuess, ttWrite,
 } from './games2.js';
 import { initialState, raceText, scoreboard } from './games.js';
 
@@ -19,25 +19,6 @@ describe('five in a row', () => {
     const cells = Array(GOMOKU_N * GOMOKU_N).fill(0);
     [0, 11, 22, 33, 44].forEach(i => { cells[i] = 2; });
     expect(gomokuResult(cells, 22)?.seat).toBe(2);
-  });
-});
-
-describe('word race', () => {
-  it('marks letters like the classic game, repeats included', () => {
-    expect(wordMarks('HEART', 'HEART').join('')).toBe('ggggg');
-    expect(wordMarks('LLAMA', 'HELLO').join('')).toBe('yyxxx');
-    expect(wordMarks('SWEET', 'HEART').join('')).toBe('xxyxg');
-    expect(wordMarks('EERIE', 'THERE').join('')).toBe('yxyxg');
-  });
-  it('fewer tries beats a faster time', () => {
-    expect(wordScore(3, 400)).toBeLessThan(wordScore(4, 10));
-    expect(wordScoreParts(wordScore(3, 95))).toEqual({ tries: 3, secs: 95 });
-    expect(raceText('wordrace', wordScore(3, 95))).toBe('3/6 · 1:35');
-    expect(String(wordScore(6, 99999))).toMatch(/^[1-9][0-9]{0,5}$/); // fits the database check
-  });
-  it('every word is five letters and a game gets one', () => {
-    expect(WORDS.every(w => /^[A-Z]{5}$/.test(w))).toBe(true);
-    expect(WORDS).toContain(initialState('wordrace').puzzle.word);
   });
 });
 

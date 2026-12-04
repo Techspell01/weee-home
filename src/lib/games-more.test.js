@@ -86,9 +86,9 @@ describe("who's more likely and how well do you know me", () => {
   });
 });
 
-describe('all twenty games', () => {
+describe('all twenty-two games', () => {
   it('each has a starting state and banks are big enough', () => {
-    expect(GAME_ORDER).toHaveLength(20);
+    expect(GAME_ORDER).toHaveLength(22);
     for (const kind of GAME_ORDER) expect(initialState(kind)).toBeTruthy();
     expect(initialState('memory').cards).toHaveLength(16);
     expect(initialState('mostlikely').questions).toHaveLength(10);

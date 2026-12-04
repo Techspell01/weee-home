@@ -1,8 +1,8 @@
 import { useEffect, useRef, useState } from 'react';
-import { Avatar, ConfirmButton, Icon } from '../ui.jsx';
-import { GAMES, PUZZLES, QUIZZES, dotsScore, gameStatus, knowScores, memoryPairs, opponentOf, raceText, raceTimes, seatOf } from '../../lib/games.js';
-import { wordScoreParts } from '../../lib/games2.js';
+import { Avatar, ConfirmButton, Icon, Sheet } from '../ui.jsx';
+import { GAMES, HOW, PUZZLES, QUIZZES, dotsScore, gameStatus, knowScores, memoryPairs, opponentOf, raceText, raceTimes, seatOf } from '../../lib/games.js';
 import { clock } from '../../lib/puzzles.js';
+import { ckCount, ludoHomeCount, seaLeft } from '../../lib/games3.js';
 import { haptic } from '../../lib/haptics.js';
 import { playSound } from '../../lib/sounds.js';
 import { Confetti, Mark, gameNav } from './GameBits.jsx';
@@ -21,14 +21,23 @@ import Gomoku from './Gomoku.jsx';
 import TwoTruths from './TwoTruths.jsx';
 import DrawGuess from './DrawGuess.jsx';
 import DeepTalk from './DeepTalk.jsx';
-import WordRace from './WordRace.jsx';
+import Ludo from './Ludo.jsx';
+import SnakesLadders from './SnakesLadders.jsx';
+import Hangman from './Hangman.jsx';
+import SeaBattle from './SeaBattle.jsx';
+import Checkers from './Checkers.jsx';
 
 const BOARDS = {
   tictactoe: TicTacToe, connect4: ConnectFour, rps: RockPaperScissors, thisorthat: ThisOrThat,
   memory: MemoryMatch, truthordare: TruthOrDare, mostlikely: MostLikely, knowme: KnowMe,
-  dots: DotsBoxes, wyr: ThisOrThat, neverhave: NeverHave, hearts: Puzzle, balance: Puzzle, trail: Puzzle, sudoku: Puzzle,
-  gomoku: Gomoku, twotruths: TwoTruths, draw: DrawGuess, deeptalk: DeepTalk, wordrace: WordRace,
+  dots: DotsBoxes, wyr: ThisOrThat, neverhave: NeverHave, hearts: Puzzle, balance: Puzzle,
+  gomoku: Gomoku, twotruths: TwoTruths, draw: DrawGuess, deeptalk: DeepTalk,
+  ludo: Ludo, snakes: SnakesLadders, hangman: Hangman, battleship: SeaBattle, checkers: Checkers,
 };
+// Turn games where you "take a turn" rather than "make a move".
+const TURN_WORD = ['truthordare', 'deeptalk', 'twotruths', 'draw', 'hangman', 'ludo', 'snakes'];
+const seenHow = kind => { try { return localStorage.getItem(`weee:how:${kind}`) === '1'; } catch { return true; } };
+const markHow = kind => { try { localStorage.setItem(`weee:how:${kind}`, '1'); } catch { /* private mode */ } };
 // Little emojis to tease (or console) the other player; they pop up on their screen.
 const EMOTES = ['😂', '😭', '😜', '😏', '🫠', '🥱', '😤', '🥳'];
 
@@ -40,6 +49,9 @@ export default function GameView({ g, hh, actions, nameOf, me, avatars, onBack, 
   const [celebrate, setCelebrate] = useState(false);
   const [floats, setFloats] = useState([]); // emojis flying up the screen
   const lastEmote = useRef(0);
+  // How to play: opens by itself the first time you open one of the new games on this phone.
+  const [how, setHow] = useState(() => Boolean(GAMES[g.kind]?.fresh) && g.status === 'active' && !seenHow(g.kind));
+  function closeHow() { markHow(g.kind); setHow(false); }
 
   // Tell the database this game is open here (so moves don't buzz this phone), and keep it fresh.
   useEffect(() => {
@@ -125,7 +137,7 @@ export default function GameView({ g, hh, actions, nameOf, me, avatars, onBack, 
   const puzzle = PUZZLES.includes(g.kind);
   const boxes = g.kind === 'dots' ? dotsScore(g) : null;
   const times = puzzle ? raceTimes(g) : null;
-  const timeOf = uid => (times[uid] === null ? '' : times[uid] === 'gave' ? '—' : g.kind === 'wordrace' ? `${wordScoreParts(times[uid]).tries}/6` : clock(times[uid]));
+  const timeOf = uid => (times[uid] === null ? '' : times[uid] === 'gave' ? '—' : clock(times[uid]));
   const badge = uid => {
     const who = uid === me ? 'me' : 'them';
     if (g.kind === 'tictactoe') return <Mark seat={seatOf(g, uid)} who={who} draw={false} />;
@@ -136,21 +148,25 @@ export default function GameView({ g, hh, actions, nameOf, me, avatars, onBack, 
     if (g.kind === 'truthordare') return <b className={`gv-count ${who}`}>{dares(uid)}</b>;
     if (g.kind === 'dots') return <b className={`gv-count ${who}`}>{boxes[uid]}</b>;
     if (g.kind === 'gomoku') return <span className={`disc mini ${who}`} />;
-    if (g.kind === 'twotruths') return <b className={`gv-count ${who}`}>{g.state?.score?.[uid] || 0}</b>;
+    if (g.kind === 'twotruths' || g.kind === 'hangman') return <b className={`gv-count ${who}`}>{g.state?.score?.[uid] || 0}</b>;
+    if (g.kind === 'ludo') return <b className={`gv-count small ${who}`} title="Tokens home">{ludoHomeCount(g, uid)}/4</b>;
+    if (g.kind === 'snakes') return <b className={`gv-count small ${who}`} title="Square">{g.state?.pos?.[seatOf(g, uid) - 1] || 0}</b>;
+    if (g.kind === 'battleship') return <b className={`gv-count small ${who}`} title="Ships afloat">⛵{seaLeft(g, uid)}</b>;
+    if (g.kind === 'checkers') return <b className={`gv-count ${who}`} title="Pieces left">{ckCount(g, uid)}</b>;
     if (puzzle && g.status === 'done') return <b className={`gv-count small ${who}`}>{timeOf(uid)}</b>;
     return null;
   };
   const sub = uid => {
     if (g.status === 'done') return g.winner === uid ? 'winner' : ' ';
     if (puzzle) return picked.includes(uid) ? 'finished ✓' : uid === me ? 'your go' : 'solving…';
-    if (isOn(uid)) return uid === me ? (g.kind === 'truthordare' ? 'your turn' : 'your move') : 'thinking…';
+    if (isOn(uid)) return uid === me ? (TURN_WORD.includes(g.kind) ? 'your turn' : 'your move') : 'thinking…';
     return !turnBased && picked.includes(uid) ? 'picked ✓' : ' ';
   };
 
   // Pick games say whose turn it is on the board itself.
   const line = g.status === 'done' || !turnBased ? null
-    : status === 'your-move' ? (['truthordare', 'deeptalk', 'twotruths', 'draw'].includes(g.kind) ? 'Your turn' : 'Your move')
-    : `${partnerName}'s ${['truthordare', 'deeptalk', 'twotruths', 'draw'].includes(g.kind) ? 'turn' : 'move'}`;
+    : status === 'your-move' ? (TURN_WORD.includes(g.kind) ? 'Your turn' : 'Your move')
+    : `${partnerName}'s ${TURN_WORD.includes(g.kind) ? 'turn' : 'move'}`;
 
   const total = (g.state?.questions || []).length || 10;
   const matches = g.state?.matches || 0;
@@ -158,10 +174,6 @@ export default function GameView({ g, hh, actions, nameOf, me, avatars, onBack, 
   if (g.status === 'done') {
     if (g.kind === 'thisorthat' || g.kind === 'wyr') result = `You matched ${matches} of ${total} ${matches >= 7 ? '💞' : matches >= 4 ? '🙂' : '🙈'}`;
     else if (g.kind === 'neverhave') result = `${matches} of ${total} the same 🙊`;
-    else if (g.kind === 'wordrace' && !g.state?.ended_by) {
-      result = g.winner === me ? `You got it in ${raceText('wordrace', times[me])} 🏆`
-        : g.winner ? `${partnerName} got it in ${raceText('wordrace', times[other])}` : times[me] === 'gave' ? 'Neither of you got it 🫠' : 'Dead heat ⏱️';
-    }
     else if (puzzle && !g.state?.ended_by && g.winner) {
       const [a, b] = [times[me], times[other]];
       const gap = typeof a === 'number' && typeof b === 'number' ? ` by ${clock(Math.abs(a - b))}` : '';
@@ -174,6 +186,13 @@ export default function GameView({ g, hh, actions, nameOf, me, avatars, onBack, 
       const sc = g.state?.score || {};
       result = !g.winner ? `Both great liars: ${sc[me] || 0}–${sc[other] || 0} 😏` : g.winner === me ? 'Best lie detector: you 🕵️' : `${partnerName} spotted more lies 🕵️`;
     }
+    else if (g.kind === 'hangman' && !g.state?.ended_by) {
+      const sc = g.state?.score || {};
+      result = !g.winner ? `A tie, ${sc[me] || 0}–${sc[other] || 0} 🤝` : g.winner === me ? `You won ${sc[me] || 0}–${sc[other] || 0} 🏆` : `${partnerName} won ${sc[other] || 0}–${sc[me] || 0}`;
+    }
+    else if (g.kind === 'battleship' && !g.state?.ended_by && g.winner) result = g.winner === me ? 'You sank their whole fleet! 🏆' : `${partnerName} sank your fleet 🌊`;
+    else if (g.kind === 'ludo' && !g.state?.ended_by && g.winner) result = g.winner === me ? 'All four home. You won! 🏆' : `${partnerName} got all four home first`;
+    else if (g.kind === 'snakes' && !g.state?.ended_by && g.winner) result = g.winner === me ? 'You reached 100 first! 🏆' : `${partnerName} reached 100 first`;
     else if (g.kind === 'mostlikely') result = `You agreed on ${matches} of ${total} ${matches >= 7 ? '😂' : '🤔'}`;
     else if (g.kind === 'knowme') {
       result = known[me] > known[other] ? `You know ${partnerName} better 🧠`
@@ -183,13 +202,13 @@ export default function GameView({ g, hh, actions, nameOf, me, avatars, onBack, 
     else if (!g.winner) result = "It's a draw";
     else result = g.winner === me ? 'You won! 🏆' : `${partnerName} won this one`;
   }
-  const resultFirst = QUIZZES.includes(g.kind) || ['truthordare', 'twotruths', 'draw', 'deeptalk'].includes(g.kind); // their boards become long recaps
+  const resultFirst = QUIZZES.includes(g.kind) || ['truthordare', 'twotruths', 'draw', 'deeptalk', 'hangman'].includes(g.kind); // their boards become long recaps
 
   const resultCard = (
     <div className={`gv-result${g.winner === me ? ' won' : ''}`}>
       <div className="gv-result-title">{result}</div>
       <div className="stack-row center-row">
-        <button type="button" className="btn" onClick={onRematch}>{['truthordare', 'deeptalk', 'draw'].includes(g.kind) ? 'Play again' : g.kind === 'wordrace' ? 'New word' : puzzle ? 'New puzzle' : 'Rematch'}</button>
+        <button type="button" className="btn" onClick={onRematch}>{['truthordare', 'deeptalk', 'draw'].includes(g.kind) ? 'Play again' : puzzle ? 'New puzzle' : 'Rematch'}</button>
         <button type="button" className="btn ghost" onClick={onBack}>All games</button>
       </div>
     </div>
@@ -200,6 +219,7 @@ export default function GameView({ g, hh, actions, nameOf, me, avatars, onBack, 
       <div className="gv-top">
         <button type="button" className="icon" onClick={onBack} aria-label="All games"><Icon.back /></button>
         <div className="gv-title">{GAMES[g.kind].name}</div>
+        <button type="button" className="icon gv-how" onClick={() => setHow(true)} aria-label="How to play">?</button>
         {g.status === 'active'
           ? <ConfirmButton className="btn ghost small" label="End game" confirmLabel="End it?" onConfirm={() => actions.endGame(g)}>End</ConfirmButton>
           : <span className="gv-spacer" />}
@@ -233,6 +253,10 @@ export default function GameView({ g, hh, actions, nameOf, me, avatars, onBack, 
 
       {g.status === 'done' && !resultFirst && resultCard}
       {celebrate && <Confetti />}
+      <Sheet open={how} title={`How to play ${GAMES[g.kind].name}`} onClose={closeHow}>
+        <ol className="how-list">{(HOW[g.kind] || []).map(line => <li key={line}>{line}</li>)}</ol>
+        <button type="button" className="btn" onClick={closeHow}>Got it, let's play</button>
+      </Sheet>
       <div className="emote-floats" aria-live="polite">
         {floats.map(f => (
           <span key={f.key} className={`emote-float ${f.from}`} style={{ '--x': `${f.x}%` }}>

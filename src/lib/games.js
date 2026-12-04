@@ -1,6 +1,7 @@
 // Games for two: the rules live here so both phones agree on every move.
 import { PUZZLE_KINDS, clock, makePuzzle } from './puzzles.js';
-import { GOMOKU_N, WORDS, wordScoreParts } from './games2.js';
+import { GOMOKU_N } from './games2.js';
+import { ckFresh, ludoFresh, seaFresh } from './games3.js';
 
 export const GAMES = {
   tictactoe: { name: 'Tic Tac Toe', blurb: 'Three in a row. Quick and classic.', turns: true, group: 'play' },
@@ -16,23 +17,55 @@ export const GAMES = {
   neverhave: { name: 'Never Have I Ever', blurb: 'Confess, then see what they said.', turns: false, group: 'us' },
   hearts: { name: 'Hearts', blurb: 'One heart per row, column and colour.', turns: false, group: 'puzzle', puzzle: true },
   balance: { name: 'Balance', blurb: 'Half pink, half gold. No three in a row.', turns: false, group: 'puzzle', puzzle: true },
-  trail: { name: 'Trail', blurb: 'Join the numbers. Fill every square.', turns: false, group: 'puzzle', puzzle: true },
-  sudoku: { name: 'Mini Sudoku', blurb: '1 to 6 in every row, column and box.', turns: false, group: 'puzzle', puzzle: true },
   gomoku: { name: 'Five in a Row', blurb: 'Line up five stones before they do.', turns: true, group: 'play' },
   draw: { name: 'Draw & Guess', blurb: 'One draws, one guesses. Swap.', turns: true, group: 'play' },
   twotruths: { name: 'Two Truths and a Lie', blurb: 'Write three. Spot the fake.', turns: true, group: 'us' },
   deeptalk: { name: 'Deep Talk', blurb: 'Questions worth a long chat.', turns: true, group: 'us' },
-  wordrace: { name: 'Word Race', blurb: 'Same secret word. Six tries.', turns: false, group: 'puzzle', puzzle: true },
+  ludo: { name: 'Ludo', blurb: 'Roll, race your four home, knock them out.', turns: true, group: 'play', fresh: true },
+  snakes: { name: 'Snakes & Ladders', blurb: 'Roll the die. Climb up, slide down.', turns: true, group: 'play', fresh: true },
+  hangman: { name: 'Hangman', blurb: 'Hide a word. Guess theirs, letter by letter.', turns: true, group: 'us', fresh: true },
+  battleship: { name: 'Sea Battle', blurb: 'Find and sink their hidden ships.', turns: true, group: 'play', fresh: true },
+  checkers: { name: 'Checkers', blurb: 'Jump their pieces. Get crowned.', turns: true, group: 'play', fresh: true },
+};
+// How to play, in a few short lines (shown from the ? in every game).
+export const HOW = {
+  tictactoe: ['Take turns putting your mark in a square.', 'Get three in a row (across, down or diagonal) to win.', 'Full board with no line? It is a draw.'],
+  connect4: ['Tap a column to drop your disc. It falls to the lowest free spot.', 'Line up four of your discs in a row: across, down or diagonal.', 'Block their lines while building yours.'],
+  gomoku: ['Take turns placing a stone on any free point.', 'The first to get five in a straight line wins.', 'Watch out for their open fours!'],
+  memory: ['Flip two cards on your turn.', 'If they match, they are yours and you go again.', 'No match: they flip back and it is their turn. Most pairs wins.'],
+  dots: ['Take turns drawing one line between two dots next to each other.', 'Close the fourth side of a box and it is yours. You go again.', 'When every box is taken, most boxes wins.'],
+  draw: ['One of you draws the word you are given. The other has three tries to guess it.', 'Then swap. Six rounds.', 'You play as a team: count how many you guess together.'],
+  rps: ['Both pick rock, paper or scissors in secret.', 'Rock beats scissors, scissors beat paper, paper beats rock.', 'First to ten wins.'],
+  thisorthat: ['Ten quick questions with two choices.', 'You both pick in secret, then see each other\'s answer.', 'How many did you match?'],
+  wyr: ['Ten tough "would you rather" choices.', 'You both pick in secret, then both answers show.', 'See how often you agree.'],
+  mostlikely: ['Each question asks which of you is more likely to do something.', 'Tap the person you think it is. Your partner does the same in secret.', 'See if you agree.'],
+  knowme: ['Some questions are about you, some about your partner.', 'Answer the ones about you truthfully, and guess the ones about them.', 'Whoever guesses right more often knows the other better.'],
+  neverhave: ['Each line says "Never have I ever…".', 'Tap "I have" or "Never" honestly.', 'Answers show for both of you after each one.'],
+  twotruths: ['Write three things about you: two true, one made up. Mark the lie.', 'Your partner tries to spot the lie. Then swap.', 'Four rounds. Spot the most lies to win.'],
+  truthordare: ['On your turn, pick Truth or Dare and get a card.', 'Answer the truth or do the dare, then tap Done (or skip).', 'Then it is their turn. Play as long as you like.'],
+  deeptalk: ['Pick a kind of question: fun, deep or future.', 'Both answer it out loud, on a call or in chat.', 'Then pass the turn and they pick the next one.'],
+  hearts: ['Put exactly one heart in every row, every column and every colour area.', 'Hearts may never touch, not even at the corners.', 'Tap once for ✕ (no heart here), twice for a heart. Fastest time wins.'],
+  balance: ['Fill every square with pink or gold.', 'Each row and column must be half pink, half gold, with never three of a colour in a line.', '= between squares means same colour, × means different. Fastest time wins.'],
+  ludo: ['Tap Roll. You need a 6 to bring a token out of your corner.', 'Move a token by the number you rolled. Get all four round the board and up your coloured lane to the middle.', 'Land on their token to send it back home (not on ★ squares). A 6, a knock-out or reaching home gives you another roll.'],
+  snakes: ['Tap Roll and your counter moves that many squares.', 'Land at the bottom of a ladder: climb up. Land on a snake\'s head: slide down.', 'Roll a 6 to go again. First to land exactly on 100 wins.'],
+  hangman: ['One of you writes a secret word or short phrase, with a hint if you like.', 'The other guesses one letter at a time. Each wrong letter draws one more line of the little man.', 'Guess the word before 6 wrong letters to win the round. Then swap. Four rounds.'],
+  battleship: ['You each have 5 ships hidden on your own sea. Your ships were placed for you; tap Shuffle before your first shot to move them.', 'On your turn, tap a square on their sea to fire. 💥 is a hit, a dot is a miss. A hit lets you fire again.', 'Sink all of their ships first to win.'],
+  checkers: ['Your pieces start at the bottom. Move one step diagonally forward onto a free dark square.', 'Jump over their piece to capture it. If you can capture, you must, and keep jumping if you can.', 'Reach the far side to become a king 👑, which moves both ways. Take all their pieces (or block them) to win.'],
 };
 export const GAME_ORDER = [
   'tictactoe', 'connect4', 'gomoku', 'memory', 'dots', 'draw', 'rps',
   'thisorthat', 'wyr', 'mostlikely', 'knowme', 'neverhave', 'twotruths', 'truthordare', 'deeptalk',
-  'wordrace', 'hearts', 'balance', 'trail', 'sudoku',
+  'hearts', 'balance',
+  'ludo', 'snakes', 'checkers', 'battleship', 'hangman',
 ];
-// Puzzle races: the same puzzle for both of you, fastest time wins (Word Race: fewest tries, then time).
-export const PUZZLES = [...PUZZLE_KINDS, 'wordrace'];
+// Puzzle races: the same puzzle for both of you, fastest time wins.
+export const PUZZLES = [...PUZZLE_KINDS];
+// Games taken out of the app (2026-12-04). Their finished results still count on the scoreboard.
+export const RETIRED = ['trail', 'sudoku', 'wordrace'];
 // Games with a winner (they count on the scoreboard).
-export const COMPETITIVE = ['tictactoe', 'connect4', 'memory', 'rps', 'dots', 'gomoku', 'twotruths', ...PUZZLES];
+export const COMPETITIVE = ['tictactoe', 'connect4', 'memory', 'rps', 'dots', 'gomoku', 'twotruths', 'ludo', 'snakes', 'hangman', 'battleship', 'checkers', ...PUZZLES, ...RETIRED];
+// Just added: shown first, with a "New" stamp.
+export const NEW_GAMES = Object.keys(GAMES).filter(k => GAMES[k].fresh);
 // Hidden "a or b" question games, revealed round by round.
 export const QUIZZES = ['thisorthat', 'mostlikely', 'knowme', 'wyr', 'neverhave'];
 
@@ -53,11 +86,15 @@ export function initialState(kind, rand = Math.random) {
   if (kind === 'neverhave') return { questions: pickFrom(NEVER_HAVE, 10, rand), rounds: [], matches: 0, picked: [] };
   if (kind === 'dots') return { lines: Array(DOTS_LINES).fill(0), boxes: Array(DOTS * DOTS).fill(0) };
   if (PUZZLE_KINDS.includes(kind)) return { puzzle: makePuzzle(kind, rand), rounds: [], picked: [] };
-  if (kind === 'wordrace') return { puzzle: { word: WORDS[Math.floor(rand() * WORDS.length)] }, rounds: [], picked: [] };
   if (kind === 'gomoku') return { cells: Array(GOMOKU_N * GOMOKU_N).fill(0) };
   if (kind === 'twotruths') return { phase: 'write', rounds: [], score: {} };
   if (kind === 'draw') return { phase: 'draw', rounds: [], matches: 0 };
   if (kind === 'deeptalk') return { card: null, log: [], used: [] };
+  if (kind === 'ludo') return ludoFresh();
+  if (kind === 'snakes') return { pos: [0, 0], last: null, log: [] };
+  if (kind === 'hangman') return { phase: 'write', rounds: [], score: {}, guessed: [] };
+  if (kind === 'battleship') return seaFresh(rand);
+  if (kind === 'checkers') return ckFresh();
   return { questions: pickQuestions(10, rand), rounds: [], matches: 0, picked: [] };
 }
 
@@ -383,13 +420,11 @@ export function raceTimes(g) {
   const read = uid => (r[uid] === undefined ? null : r[uid] === 'gave' ? 'gave' : Number(r[uid]));
   return { [g.created_by]: read(g.created_by), [g.opponent]: read(g.opponent) };
 }
-// How a race result reads: "1:42", or "3/6 · 1:42" for Word Race.
+// How a race result reads: "1:42".
 export function raceText(kind, v) {
   if (v === null || v === undefined) return '';
-  if (v === 'gave') return kind === 'wordrace' ? 'Missed' : 'Gave up';
-  if (kind !== 'wordrace') return clock(v);
-  const { tries, secs } = wordScoreParts(v);
-  return `${tries}/6 · ${clock(secs)}`;
+  if (v === 'gave') return 'Gave up';
+  return clock(v);
 }
 
 // ---------- where things stand ----------

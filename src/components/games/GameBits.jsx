@@ -66,18 +66,72 @@ export function GameArt({ kind, small = false }) {
   if (kind === 'draw') return <span className={cls} aria-hidden="true"><i>🎨</i><i>✏️</i></span>;
   if (kind === 'twotruths') return <span className={`${cls} art-thisorthat`} aria-hidden="true"><b>2 Truths</b><em>and a</em><b>Lie</b></span>;
   if (kind === 'deeptalk') return <span className={cls} aria-hidden="true"><i>💬</i><i>🤍</i></span>;
-  if (kind === 'wordrace') {
-    const tiles = [['L', 'g'], ['O', 'y'], ['V', 'x'], ['E', 'g']];
-    const fill = { g: '#7DCB97', y: '#F2C46D', x: '#D9D3C6' };
+  if (kind === 'ludo') {
     return (
       <span className={cls} aria-hidden="true">
-        <svg viewBox="0 0 60 60">
-          {tiles.map(([ch, m], i) => (
-            <g key={i}>
-              <rect x={5 + i * 12.8} y="22" width="11" height="14" rx="3" fill={fill[m]} />
-              <text x={10.5 + i * 12.8} y="32.5" textAnchor="middle" fontSize="9" fontWeight="800" fill="#1A1814">{ch}</text>
-            </g>
-          ))}
+        <svg viewBox="0 0 60 60" className="doodle">
+          <path d="M6 7 Q15 5 24 6 L24 24 Q15 25 6 24 Z" fill="var(--me)" fillOpacity=".85" />
+          <path d="M36 36 Q45 35 54 36 L54 54 Q45 55 36 54 Z" fill="var(--them)" fillOpacity=".85" />
+          <path d="M36 6 L54 7 L54 24 L36 24 Z M6 36 L24 36 L24 54 L6 54 Z" fill="currentColor" fillOpacity=".08" />
+          <path d="M24 6 L36 6 L36 24 L54 24 L54 36 L36 36 L36 54 L24 54 L24 36 L6 36 L6 24 L24 24 Z" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinejoin="round" />
+          <path d="M24 24 L36 36 M36 24 L24 36" stroke="currentColor" strokeWidth="1.4" />
+          <circle cx="12" cy="13" r="2.8" fill="#FFFDF8" stroke="#1A1814" strokeWidth="1.2" /><circle cx="18" cy="18" r="2.8" fill="#FFFDF8" stroke="#1A1814" strokeWidth="1.2" />
+          <circle cx="42" cy="42" r="2.8" fill="#FFFDF8" stroke="#1A1814" strokeWidth="1.2" /><circle cx="48" cy="48" r="2.8" fill="#FFFDF8" stroke="#1A1814" strokeWidth="1.2" />
+        </svg>
+      </span>
+    );
+  }
+  if (kind === 'snakes') {
+    return (
+      <span className={cls} aria-hidden="true">
+        <svg viewBox="0 0 60 60" className="doodle">
+          <path d="M13 52 L25 10 M22 54 L34 12" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" />
+          {[0, 1, 2, 3, 4].map(k => <path key={k} d={`M${15.5 + k * 2.3} ${44 - k * 8.2} l9 1.6`} stroke="currentColor" strokeWidth="2" strokeLinecap="round" />)}
+          <path d="M46 10 C58 18 34 24 44 32 S54 44 40 52" fill="none" stroke="#1A1814" strokeWidth="7" strokeLinecap="round" />
+          <path d="M46 10 C58 18 34 24 44 32 S54 44 40 52" fill="none" stroke="#7DCB97" strokeWidth="4.4" strokeLinecap="round" />
+          <circle cx="46" cy="10" r="4.6" fill="#7DCB97" stroke="#1A1814" strokeWidth="1.4" />
+          <circle cx="44.6" cy="9" r="0.9" fill="#1A1814" /><circle cx="47.6" cy="9" r="0.9" fill="#1A1814" />
+          <path d="M46 14.4 l0 3 m0 0 l-1.4 1.4 m1.4 -1.4 l1.4 1.4" stroke="var(--me)" strokeWidth="1" strokeLinecap="round" />
+        </svg>
+      </span>
+    );
+  }
+  if (kind === 'hangman') {
+    return (
+      <span className={cls} aria-hidden="true">
+        <svg viewBox="0 0 60 60" className="doodle">
+          <path d="M8 54 Q22 52 34 54 M15 53 L16 8 Q28 7 39 9 L39 16 M16 18 L25 8" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" />
+          <circle cx="39" cy="21.5" r="5.2" fill="none" stroke="var(--me)" strokeWidth="2.2" />
+          <path d="M39 27 L39 40 M39 31 L33 36 M39 31 L45 36 M39 40 L34 48 M39 40 L44 48" fill="none" stroke="var(--me)" strokeWidth="2.2" strokeLinecap="round" />
+          <path d="M28 57 h5 M36 57 h5 M44 57 h5" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" />
+        </svg>
+      </span>
+    );
+  }
+  if (kind === 'battleship') {
+    return (
+      <span className={cls} aria-hidden="true">
+        <svg viewBox="0 0 60 60" className="doodle">
+          <path d="M10 34 L50 34 Q47 43 40 44 L19 44 Q12 42 10 34 Z" fill="var(--them)" fillOpacity=".9" stroke="#1A1814" strokeWidth="1.6" strokeLinejoin="round" />
+          <path d="M20 34 L20 26 L34 26 L34 34 M26 26 L26 18 L30 18 L30 26" fill="#FFFDF8" stroke="#1A1814" strokeWidth="1.6" strokeLinejoin="round" />
+          <path d="M30 18 L30 11 L38 14 L30 16" fill="var(--me)" stroke="#1A1814" strokeWidth="1.2" strokeLinejoin="round" />
+          <path d="M4 50 q4 -4 8 0 t8 0 t8 0 t8 0 t8 0 t8 0 t8 0" fill="none" stroke="#5DA9E9" strokeWidth="2" strokeLinecap="round" />
+          <path d="M45 18 l3 -6 l1 5 l5 -3 l-3 6 l5 1 l-6 2" fill="#F2C46D" stroke="#1A1814" strokeWidth="1" strokeLinejoin="round" />
+        </svg>
+      </span>
+    );
+  }
+  if (kind === 'checkers') {
+    return (
+      <span className={cls} aria-hidden="true">
+        <svg viewBox="0 0 60 60" className="doodle">
+          {[0, 1, 2, 3].flatMap(r => [0, 1, 2, 3].map(c => ((r + c) % 2 ? <rect key={`${r}${c}`} x={8 + c * 11} y={8 + r * 11} width="11" height="11" fill="currentColor" fillOpacity=".22" /> : null)))}
+          <rect x="8" y="8" width="44" height="44" fill="none" stroke="currentColor" strokeWidth="1.8" rx="2" />
+          <circle cx="24.5" cy="13.5" r="4.2" fill="var(--them)" stroke="#1A1814" strokeWidth="1.2" />
+          <circle cx="46.5" cy="13.5" r="4.2" fill="var(--them)" stroke="#1A1814" strokeWidth="1.2" />
+          <circle cx="13.5" cy="46.5" r="4.2" fill="var(--me)" stroke="#1A1814" strokeWidth="1.2" />
+          <circle cx="35.5" cy="35.5" r="4.2" fill="var(--me)" stroke="#1A1814" strokeWidth="1.2" />
+          <path d="M32.5 37 l0 -4 l1.6 1.6 l1.4 -2.4 l1.4 2.4 l1.6 -1.6 l0 4 z" fill="#F2C46D" stroke="#1A1814" strokeWidth=".8" strokeLinejoin="round" />
         </svg>
       </span>
     );
@@ -120,30 +174,6 @@ export function GameArt({ kind, small = false }) {
         <svg viewBox="0 0 60 60">
           {grid.flatMap((row, r) => row.map((v, c) => <circle key={`${r}${c}`} cx={12 + c * 12} cy={12 + r * 12} r="4.4" fill={v === 1 ? 'var(--me)' : 'var(--them)'} />))}
           <text x="24" y="15.5" textAnchor="middle" fontSize="9" fontWeight="800" fill="currentColor" fillOpacity=".75">×</text>
-        </svg>
-      </span>
-    );
-  }
-  if (kind === 'trail') {
-    return (
-      <span className={cls} aria-hidden="true">
-        <svg viewBox="0 0 60 60">
-          <path d="M14 14H46V26H14V38H46V46" fill="none" stroke="var(--me)" strokeWidth="5" strokeLinecap="round" strokeLinejoin="round" />
-          <circle cx="14" cy="14" r="6.5" fill="#FFFDF8" stroke="#1A1814" strokeWidth="1.5" /><text x="14" y="17.3" textAnchor="middle" fontSize="9" fontWeight="800" fill="#0A0A0B">1</text>
-          <circle cx="46" cy="46" r="6.5" fill="#FFFDF8" stroke="#1A1814" strokeWidth="1.5" /><text x="46" y="49.3" textAnchor="middle" fontSize="9" fontWeight="800" fill="#0A0A0B">2</text>
-        </svg>
-      </span>
-    );
-  }
-  if (kind === 'sudoku') {
-    return (
-      <span className={cls} aria-hidden="true">
-        <svg viewBox="0 0 60 60">
-          <rect x="8" y="8" width="44" height="44" rx="6" fill="none" stroke="currentColor" strokeOpacity=".3" strokeWidth="1.6" />
-          <path d="M30 8v44M8 23h44M8 37.5h44" stroke="currentColor" strokeOpacity=".3" strokeWidth="1.6" />
-          <text x="19" y="20" textAnchor="middle" fontSize="10" fontWeight="800" fill="currentColor">3</text>
-          <text x="41" y="34.5" textAnchor="middle" fontSize="10" fontWeight="800" fill="var(--me)">6</text>
-          <text x="19" y="49" textAnchor="middle" fontSize="10" fontWeight="800" fill="var(--them)">1</text>
         </svg>
       </span>
     );

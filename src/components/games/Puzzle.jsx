@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { ConfirmButton } from '../ui.jsx';
 import { opponentOf, raceTimes } from '../../lib/games.js';
-import { balanceCheck, blankProgress, clock, heartsCheck, isSolved, sudokuBox, sudokuCheck, trailCanStep } from '../../lib/puzzles.js';
+import { balanceCheck, blankProgress, clock, heartsCheck, isSolved } from '../../lib/puzzles.js';
 import { haptic } from '../../lib/haptics.js';
 
 // Puzzle races: you both get the same puzzle; the clock runs only while you're on it.
@@ -13,8 +13,6 @@ const save = (id, v) => { try { localStorage.setItem(store(id), JSON.stringify(v
 const RULES = {
   hearts: ['One ♥ in every row, column and colour.', 'Hearts can never touch, not even at the corners.', 'Tap once for ✕, twice for ♥. Drag to ✕ many.'],
   balance: ['Every row and column is half pink, half gold.', 'Never three of a colour in a line.', '= means the same colour, × means different.'],
-  trail: ['Start at 1 and draw one line through the numbers in order.', 'Fill every square. Ends on the last number.', 'Drag back to undo a step.'],
-  sudoku: ['Fill 1 to 6 in every row and column,', 'and in each 2×3 box.', 'Tap a square, then a number.'],
 };
 
 export default function Puzzle({ g, me, partnerName, actions, myPicks }) {
@@ -30,13 +28,12 @@ export default function Puzzle({ g, me, partnerName, actions, myPicks }) {
   const saved = useRef(null);
   if (saved.current === null) {
     const s = load(g.id);
-    const fits = s && p && Array.isArray(s.progress) && (kind === 'trail' ? s.progress.length <= p.n * p.n : s.progress.length === p.n * p.n);
+    const fits = s && p && Array.isArray(s.progress) && s.progress.length === p.n * p.n;
     saved.current = fits ? s : {};
   }
   const [started, setStarted] = useState(Boolean(saved.current?.started));
   const [progress, setProgress] = useState(() => saved.current?.progress || (p ? blankProgress(kind, p) : []));
   const [history, setHistory] = useState([]);
-  const [selected, setSelected] = useState(null); // sudoku
   const elapsed = useRef(saved.current?.elapsed || 0);
   const [, tick] = useState(0);
   const sending = useRef(false);
@@ -88,7 +85,6 @@ export default function Puzzle({ g, me, partnerName, actions, myPicks }) {
   function clear() {
     setHistory(h => [...h, progress]);
     setProgress(blankProgress(kind, p));
-    setSelected(null);
     haptic('light');
   }
   function giveUp() {
@@ -134,8 +130,6 @@ export default function Puzzle({ g, me, partnerName, actions, myPicks }) {
 
       {kind === 'hearts' && <HeartsBoard p={p} marks={board} locked={locked} onChange={update} />}
       {kind === 'balance' && <BalanceBoard p={p} cells={board} locked={locked} onChange={update} />}
-      {kind === 'trail' && <TrailBoard p={p} path={board} locked={locked} onChange={update} />}
-      {kind === 'sudoku' && <SudokuBoard p={p} cells={board} locked={locked} onChange={update} selected={selected} setSelected={setSelected} />}
 
       {playing && <p className="hint center">{RULES[kind][2]}</p>}
       {playing && (
@@ -267,85 +261,5 @@ function BalanceBoard({ p, cells, locked, onChange }) {
         return <span key={k} className={`bz-edge${badEdges.has(k) ? ' bad' : ''}`} style={style} aria-hidden="true">{e.same ? '=' : '×'}</span>;
       })}
     </div>
-  );
-}
-
-// ---------- Trail ----------
-function TrailBoard({ p, path, locked, onChange }) {
-  const { n, numbers } = p;
-  const drawing = useRef(false);
-  const order = new Map(path.map((j, k) => [j, k]));
-  const end = path[path.length - 1];
-
-  function reach(j) {
-    if (j === null) return;
-    const at = order.get(j);
-    if (at !== undefined) {
-      if (at === path.length - 2) onChange(path.slice(0, -1), { keepHistory: false }); // stepping back
-      return;
-    }
-    if (trailCanStep(p, path, j)) { onChange([...path, j], { keepHistory: false }); haptic(numbers[j] ? 'select' : 'light'); }
-  }
-  function down(e) {
-    if (locked) return;
-    const j = cellAt(e);
-    if (j === null) return;
-    e.currentTarget.setPointerCapture?.(e.pointerId);
-    drawing.current = true;
-    const at = order.get(j);
-    if (at !== undefined) { if (at < path.length - 1) onChange(path.slice(0, at + 1)); return; } // cut back to here
-    if (!path.length && numbers[j] === 1) { onChange([j]); haptic('select'); return; }
-    if (trailCanStep(p, path, j)) onChange([...path, j]);
-  }
-  function move(e) { if (drawing.current && !locked) reach(cellAt(e)); }
-  const stop = () => { drawing.current = false; };
-
-  const pt = j => `${(j % n) + 0.5},${Math.floor(j / n) + 0.5}`;
-  return (
-    <div className="tz" style={{ '--n': n }} onPointerDown={down} onPointerMove={move} onPointerUp={stop} onPointerCancel={stop}>
-      <svg className="tz-line" viewBox={`0 0 ${n} ${n}`} aria-hidden="true">
-        {path.length > 1 && <polyline points={path.map(pt).join(' ')} />}
-      </svg>
-      {numbers.map((num, j) => (
-        <span key={j} data-cell={j} className={`tz-cell${order.has(j) ? ' on' : ''}${j === end ? ' end' : ''}`}>
-          {num ? <b className={`tz-num${order.has(j) ? ' hit' : ''}`}>{num}</b> : null}
-        </span>
-      ))}
-    </div>
-  );
-}
-
-// ---------- Mini Sudoku ----------
-function SudokuBoard({ p, cells, locked, onChange, selected, setSelected }) {
-  const { bad } = sudokuCheck(p, cells);
-  function put(v) {
-    if (locked || selected === null || p.given[selected]) return;
-    const next = cells.slice();
-    next[selected] = v;
-    haptic('light');
-    onChange(next);
-  }
-  const box = selected === null ? -1 : sudokuBox(selected);
-  return (
-    <>
-      <div className="sz">
-        {cells.map((v, i) => {
-          const r = Math.floor(i / 6), c = i % 6;
-          const near = selected !== null && (Math.floor(selected / 6) === r || selected % 6 === c || sudokuBox(i) === box);
-          return (
-            <button key={i} type="button" className={`sz-cell${p.given[i] ? ' given' : ''}${bad.has(i) ? ' bad' : ''}${selected === i ? ' sel' : near ? ' near' : ''}${c === 2 ? ' br' : ''}${r === 1 || r === 3 ? ' bb' : ''}`}
-              onClick={() => !locked && setSelected(i)} disabled={locked} aria-label={`Row ${r + 1}, column ${c + 1}: ${v || 'empty'}`}>
-              {v || ''}
-            </button>
-          );
-        })}
-      </div>
-      {!locked && (
-        <div className="sz-pad">
-          {[1, 2, 3, 4, 5, 6].map(v => <button key={v} type="button" className="sz-key" onClick={() => put(v)}>{v}</button>)}
-          <button type="button" className="sz-key erase" onClick={() => put(0)} aria-label="Erase">⌫</button>
-        </div>
-      )}
-    </>
   );
 }

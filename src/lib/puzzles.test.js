@@ -1,7 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import {
   balanceCheck, balanceCount, blankProgress, clock, heartsCheck, heartsCount, isSolved, makeBalance, makeHearts,
-  makeSudoku, makeTrail, sudokuCheck, sudokuCount, trailCanStep, trailCheck,
 } from './puzzles.js';
 import {
   DOTS, DOTS_LINES, GAMES, GAME_ORDER, NEVER_HAVE, PUZZLES, WOULD_RATHER, boxSides, dotsMove, dotsScore, initialState, raceTimes, scoreboard,
@@ -55,54 +54,9 @@ describe('balance', () => {
   });
 });
 
-describe('mini sudoku', () => {
-  it('makes puzzles with one answer', () => {
-    for (let seed = 1; seed <= 10; seed++) {
-      const p = makeSudoku(seeded(seed));
-      expect(sudokuCount(p, 5)).toBe(1);
-      expect(sudokuCheck(p, p.solution).solved).toBe(true);
-    }
-  });
-  it('flags repeats in a box', () => {
-    const cells = Array(36).fill(0);
-    cells[0] = 4; cells[8] = 4; // row 0 col 0 and row 1 col 2: same 2×3 box
-    expect([...sudokuCheck({}, cells).bad].sort((a, b) => a - b)).toEqual([0, 8]);
-  });
-});
-
-describe('trail', () => {
-  it('makes a full path that visits the numbers in order', () => {
-    for (let seed = 1; seed <= 20; seed++) {
-      const p = makeTrail(seeded(seed));
-      expect(p.solution.length).toBe(36);
-      expect(new Set(p.solution).size).toBe(36);
-      expect(p.numbers[p.solution[0]]).toBe(1);
-      expect(trailCheck(p, p.solution).solved).toBe(true);
-    }
-  });
-  it('only lets you start on 1, step next door, and reach numbers in order', () => {
-    const p = makeTrail(seeded(7));
-    const one = p.numbers.indexOf(1);
-    const notOne = p.solution[1];
-    expect(trailCanStep(p, [], notOne)).toBe(p.numbers[notOne] === 1);
-    expect(trailCanStep(p, [], one)).toBe(true);
-    expect(trailCanStep(p, [one], one)).toBe(false);
-    const far = p.solution.find(j => Math.abs(j - one) !== 1 && Math.abs(j - one) !== 6);
-    expect(trailCanStep(p, [one], far)).toBe(false);
-    // Skipping straight to the last number isn't allowed.
-    const last = p.solution[35];
-    const before = p.solution.slice(0, 34);
-    if (Math.max(...before.map(j => p.numbers[j])) < p.numbers[last] - 1) expect(trailCanStep(p, before, last)).toBe(false);
-  });
-  it('is not solved until every square is covered', () => {
-    const p = makeTrail(seeded(9));
-    expect(trailCheck(p, p.solution.slice(0, 35)).solved).toBe(false);
-  });
-});
-
 describe('puzzle races', () => {
   it('start with a puzzle and nothing picked', () => {
-    for (const kind of PUZZLES.filter(k => k !== 'wordrace')) {
+    for (const kind of PUZZLES) {
       const st = initialState(kind, seeded(2));
       expect(st.puzzle).toBeTruthy();
       expect(st.picked).toEqual([]);
@@ -116,8 +70,12 @@ describe('puzzle races', () => {
   });
   it('count on the scoreboard, except one ended before anyone finished', () => {
     const won = { kind: 'hearts', status: 'done', winner: 'me', state: {} };
-    const abandoned = { kind: 'trail', status: 'done', winner: null, state: { ended_by: 'her' } };
+    const abandoned = { kind: 'balance', status: 'done', winner: null, state: { ended_by: 'her' } };
     expect(scoreboard([won, abandoned], 'me')).toEqual({ me: 1, them: 0, draws: 0, played: 1 });
+  });
+  it('results from games taken out of the app still count', () => {
+    const old = [{ kind: 'wordrace', status: 'done', winner: 'her', state: {} }, { kind: 'trail', status: 'done', winner: 'me', state: {} }];
+    expect(scoreboard(old, 'me')).toEqual({ me: 1, them: 1, draws: 0, played: 2 });
   });
   it('formats the clock', () => {
     expect(clock(0)).toBe('0:00');

@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { Avatar, ConfirmButton, Icon } from '../components/ui.jsx';
-import { GAMES, GAME_ORDER, PUZZLES, dotsScore, gameStatus, knowScores, opponentOf, raceText, raceTimes, scoreboard } from '../lib/games.js';
+import { GAMES, GAME_ORDER, NEW_GAMES, PUZZLES, dotsScore, gameStatus, knowScores, opponentOf, raceText, raceTimes, scoreboard } from '../lib/games.js';
 import { ago } from '../lib/time.js';
 import { newestFirst } from '../lib/rows.js';
 import { GameArt, gameNav } from '../components/games/GameBits.jsx';
@@ -30,10 +30,11 @@ export default function GamesTab({ hh, actions, notify, nameOf, me, now, avatars
   const partnerName = partner?.display_name || 'your partner';
   const online = partner && (hh.online || []).includes(partner.user_id);
   const mine = hh.games.filter(g => g.created_by === me || g.opponent === me);
-  const active = newestFirst(mine.filter(g => g.status === 'active'));
+  const shown = mine.filter(g => GAMES[g.kind]); // games taken out of the app still count on the scoreboard, but aren't listed
+  const active = newestFirst(shown.filter(g => g.status === 'active'));
   const activeOf = kind => active.find(g => g.kind === kind);
   const board = scoreboard(mine, me);
-  const finished = newestFirst(mine.filter(g => g.status === 'done' && !(g.hidden_by || []).includes(me)), 'updated_at');
+  const finished = newestFirst(shown.filter(g => g.status === 'done' && !(g.hidden_by || []).includes(me)), 'updated_at');
   const recent = finished.slice(0, 8);
 
   const game = openId && (hh.games.find(g => g.id === openId) || (fresh?.id === openId ? fresh : null));
@@ -139,15 +140,16 @@ export default function GamesTab({ hh, actions, notify, nameOf, me, now, avatars
       </>}
 
       {/* ---- the games ---- */}
-      {[['play', 'Play together'], ['us', 'Just for you two'], ['puzzle', 'Puzzle race', 'Same puzzle for both of you. Fastest time wins.']].map(([group, title, note]) => (
-        <div key={group}>
+      {[['new', 'New in Weee ✨', 'Five classics, just added. Tap ? inside any game to see how to play.'], ['play', 'Play together'], ['us', 'Just for you two'], ['puzzle', 'Puzzle race', 'Same puzzle for both of you. Fastest time wins.']].map(([group, title, note]) => (
+        <div key={group} className={`games-group g-group-${group}`}>
           <div className="label">{title}</div>
           {note && <p className="hint games-note">{note}</p>}
           <div className="games-grid">
-            {GAME_ORDER.filter(kind => GAMES[kind].group === group).map(kind => {
+            {(group === 'new' ? NEW_GAMES : GAME_ORDER.filter(kind => GAMES[kind].group === group && !GAMES[kind].fresh)).map(kind => {
               const g = activeOf(kind);
               return (
                 <button key={kind} type="button" className={`game-tile g-${kind}`} onClick={() => play(kind)} disabled={starting === kind}>
+                  {GAMES[kind].fresh && <span className="new-stamp" aria-label="New">New!</span>}
                   <GameArt kind={kind} />
                   <div className="game-tile-text">
                     <div className="tile-title">{GAMES[kind].name}</div>

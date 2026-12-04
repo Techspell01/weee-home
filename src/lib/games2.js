@@ -1,4 +1,4 @@
-// More games for two: Five in a Row, Word Race, Two Truths and a Lie, Draw & Guess, Deep Talk.
+// More games for two: Five in a Row, Two Truths and a Lie, Draw & Guess, Deep Talk.
 // Kept apart from games.js so each file stays readable; games.js wires them in.
 
 const other = (g, me) => (g.created_by === me ? g.opponent : g.created_by);
@@ -29,43 +29,6 @@ export function gomokuResult(cells, i) {
   }
   return cells.every(Boolean) ? { draw: true } : null;
 }
-
-// ================= Word Race: guess the same five-letter word =================
-// Score = tries × 100000 + seconds, so fewer tries wins and time breaks a tie (lower is better).
-export const WORDS = [
-  'HEART', 'SWEET', 'HONEY', 'SMILE', 'DREAM', 'LOVER', 'PEACH', 'MANGO', 'LEMON', 'GRAPE',
-  'BEACH', 'OCEAN', 'RIVER', 'CLOUD', 'STORM', 'SUNNY', 'NIGHT', 'LIGHT', 'SPARK', 'FLAME',
-  'ROSES', 'TULIP', 'DAISY', 'LILAC', 'BLOOM', 'PETAL', 'PLANT', 'GRASS', 'FIELD', 'TREES',
-  'HOUSE', 'TABLE', 'CHAIR', 'COUCH', 'QUILT', 'SHELF', 'CLOCK', 'PHONE', 'PIANO', 'MUSIC',
-  'DANCE', 'PARTY', 'MOVIE', 'STORY', 'BOOKS', 'POEMS', 'NOTES', 'PAPER', 'BRUSH', 'PAINT',
-  'BREAD', 'TOAST', 'CANDY', 'CREAM', 'SUGAR', 'SPICE', 'CURRY', 'PIZZA', 'PASTA', 'SALAD',
-  'APPLE', 'BERRY', 'MELON', 'GUAVA', 'OLIVE', 'ONION', 'CHILI', 'WATER', 'JUICE', 'COCOA',
-  'HAPPY', 'FUNNY', 'BRAVE', 'PROUD', 'QUIET', 'SHINE', 'GLOWS', 'CHARM', 'GRACE', 'TRUST',
-  'TRAIN', 'PLANE', 'BOATS', 'WHEEL', 'ROADS', 'TRAIL', 'MAPLE', 'HILLS', 'SNOWY', 'FROST',
-  'TIGER', 'HORSE', 'MOUSE', 'PUPPY', 'KITTY', 'BUNNY', 'PANDA', 'KOALA', 'EAGLE', 'ROBIN',
-  'WATCH', 'RINGS', 'PEARL', 'JEWEL', 'GLASS', 'SHOES', 'DRESS', 'SCARF', 'COATS', 'SOCKS',
-  'LAUGH', 'TEASE', 'BLUSH', 'CHEER', 'WORLD', 'EARTH', 'SPACE', 'STARS', 'MOONS', 'COMET',
-  'MAGIC', 'CROWN', 'ANGEL', 'FAIRY', 'QUEEN', 'ROYAL', 'TOWER', 'GATES', 'BRIDE', 'GROOM',
-  'FRESH', 'CRISP', 'BAKED', 'GRILL', 'FEAST', 'LUNCH', 'SNACK', 'SPOON', 'PLATE', 'KNIFE',
-].filter(w => /^[A-Z]{5}$/.test(w));
-
-// 'g' right place, 'y' in the word elsewhere, 'x' not in it. Handles repeated letters.
-export function wordMarks(guess, answer) {
-  const out = Array(5).fill('x');
-  const left = {};
-  for (let i = 0; i < 5; i++) {
-    if (guess[i] === answer[i]) out[i] = 'g';
-    else left[answer[i]] = (left[answer[i]] || 0) + 1;
-  }
-  for (let i = 0; i < 5; i++) {
-    if (out[i] === 'g') continue;
-    if (left[guess[i]]) { out[i] = 'y'; left[guess[i]]--; }
-  }
-  return out;
-}
-export const WORD_TRIES = 6;
-export const wordScore = (tries, secs) => tries * 100000 + Math.min(99999, Math.max(1, Math.round(secs)));
-export const wordScoreParts = v => ({ tries: Math.floor(v / 100000), secs: v % 100000 });
 
 // ================= Two Truths and a Lie =================
 // Take turns: write three things about you (one made up), the other spots the lie. 4 rounds.

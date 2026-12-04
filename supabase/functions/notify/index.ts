@@ -106,15 +106,16 @@ async function messageFor(table: string, r: Record<string, any>): Promise<{ msg:
       tictactoe: 'Tic Tac Toe', connect4: 'Four in a Row', rps: 'Rock Paper Scissors', thisorthat: 'This or That',
       mostlikely: "Who's More Likely To", knowme: 'How Well Do You Know Me', truthordare: 'Truth or Dare', memory: 'Memory Match',
       dots: 'Dots and Boxes', wyr: 'Would You Rather', neverhave: 'Never Have I Ever',
-      hearts: 'Hearts', balance: 'Balance', trail: 'Trail', sudoku: 'Mini Sudoku',
-      gomoku: 'Five in a Row', draw: 'Draw & Guess', twotruths: 'Two Truths and a Lie', deeptalk: 'Deep Talk', wordrace: 'Word Race',
+      hearts: 'Hearts', balance: 'Balance',
+      gomoku: 'Five in a Row', draw: 'Draw & Guess', twotruths: 'Two Truths and a Lie', deeptalk: 'Deep Talk',
+      ludo: 'Ludo', snakes: 'Snakes & Ladders', hangman: 'Hangman', battleship: 'Sea Battle', checkers: 'Checkers',
     };
     const name = NAMES[r.kind] ?? 'a game';
     const who = await displayName(r.household_id, r.from_user);
-    const turns = ['tictactoe', 'connect4', 'truthordare', 'memory', 'dots', 'gomoku', 'draw', 'twotruths', 'deeptalk'].includes(r.kind);
+    const turns = ['tictactoe', 'connect4', 'truthordare', 'memory', 'dots', 'gomoku', 'draw', 'twotruths', 'deeptalk', 'ludo', 'snakes', 'hangman', 'battleship', 'checkers'].includes(r.kind);
     const quiz = ['thisorthat', 'mostlikely', 'knowme', 'wyr', 'neverhave'].includes(r.kind);
-    const puzzle = ['hearts', 'balance', 'trail', 'sudoku', 'wordrace'].includes(r.kind);
-    let title = `Your move · ${name}`;
+    const puzzle = ['hearts', 'balance'].includes(r.kind);
+    let title = ['ludo', 'snakes', 'hangman'].includes(r.kind) ? `Your turn · ${name}` : `Your move · ${name}`;
     let body = `${who} just played.`;
     if (r.event === 'challenge') {
       title = `🎮 ${who} challenged you`;

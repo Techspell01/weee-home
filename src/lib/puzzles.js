@@ -236,157 +236,17 @@ export function balanceCheck(p, cells) {
   return { bad, badEdges, solved: cells.every(Boolean) && bad.size === 0 };
 }
 
-// ================= Mini Sudoku: 1 to 6 in every row, column and 2×3 box =================
-export const SUDOKU_N = 6;
-const boxOf = i => Math.floor(Math.floor(i / 6) / 2) * 2 + Math.floor((i % 6) / 3);
-
-function sudokuFits(cells, i, v) {
-  const r = Math.floor(i / 6), c = i % 6, b = boxOf(i);
-  for (let j = 0; j < 36; j++) {
-    if (j === i || cells[j] !== v) continue;
-    if (Math.floor(j / 6) === r || j % 6 === c || boxOf(j) === b) return false;
-  }
-  return true;
-}
-
-function sudokuSolve(given, limit = 2, rand = null) {
-  const cells = given.slice();
-  let count = 0, first = null;
-  const go = () => {
-    if (count >= limit) return;
-    // Fill the square with the fewest options first.
-    let best = -1, bestOpts = null;
-    for (let i = 0; i < 36; i++) {
-      if (cells[i]) continue;
-      const opts = [1, 2, 3, 4, 5, 6].filter(v => sudokuFits(cells, i, v));
-      if (!bestOpts || opts.length < bestOpts.length) { best = i; bestOpts = opts; }
-      if (!opts.length) return;
-    }
-    if (best < 0) { count++; first ||= cells.slice(); return; }
-    for (const v of rand ? shuffle(bestOpts, rand) : bestOpts) {
-      cells[best] = v;
-      go();
-      cells[best] = 0;
-    }
-  };
-  go();
-  return { count, first };
-}
-export const sudokuCount = (p, limit = 2) => sudokuSolve(p.given, limit).count;
-
-export function makeSudoku(rand = Math.random) {
-  const solution = sudokuSolve(Array(36).fill(0), 1, rand).first;
-  const given = solution.slice();
-  for (const i of shuffle(range(36), rand)) {
-    const keep = given[i];
-    given[i] = 0;
-    if (sudokuSolve(given, 2).count !== 1) given[i] = keep;
-  }
-  return { n: 6, given, solution };
-}
-
-export function sudokuCheck(p, cells) {
-  const bad = new Set();
-  for (let i = 0; i < 36; i++) {
-    for (let j = i + 1; j < 36; j++) {
-      if (!cells[i] || cells[i] !== cells[j]) continue;
-      if (Math.floor(i / 6) === Math.floor(j / 6) || i % 6 === j % 6 || boxOf(i) === boxOf(j)) { bad.add(i); bad.add(j); }
-    }
-  }
-  return { bad, solved: cells.every(Boolean) && bad.size === 0 };
-}
-export const sudokuBox = boxOf;
-
-// ================= Trail: join the numbers in order, through every square =================
-export const TRAIL_N = 6;
-
-// A random path through every square (a snake that never crosses itself).
-function randomTour(n, rand) {
-  const total = n * n;
-  for (let tries = 0; tries < 200; tries++) {
-    const path = [Math.floor(rand() * total)];
-    const seen = new Set(path);
-    let steps = 0;
-    const go = () => {
-      if (path.length === total) return true;
-      if (++steps > 4000) return false;
-      const here = path[path.length - 1];
-      // Prefer squares with the fewest ways onward (keeps the snake from boxing itself in).
-      const next = shuffle(neighbours4(here, n).filter(j => !seen.has(j)), rand)
-        .map(j => [j, neighbours4(j, n).filter(k => !seen.has(k)).length])
-        .sort((a, b) => a[1] - b[1]);
-      for (const [j] of next) {
-        path.push(j); seen.add(j);
-        if (go()) return true;
-        path.pop(); seen.delete(j);
-      }
-      return false;
-    };
-    if (go()) return path;
-  }
-  return null;
-}
-
-export function makeTrail(rand = Math.random, n = TRAIL_N, stops = 8) {
-  const path = randomTour(n, rand);
-  const total = n * n;
-  // Spread the numbers out along the path: first and last square, plus a few in between.
-  const picks = new Set([0, total - 1]);
-  const gap = (total - 1) / (stops - 1);
-  for (let k = 1; k < stops - 1; k++) {
-    const at = Math.round(k * gap + (rand() - 0.5) * gap * 0.6);
-    picks.add(Math.min(total - 2, Math.max(1, at)));
-  }
-  const order = [...picks].sort((a, b) => a - b);
-  const numbers = Array(total).fill(0);
-  order.forEach((step, k) => { numbers[path[step]] = k + 1; });
-  return { n, numbers, solution: path };
-}
-
-const adjacent = (a, b, n) => (Math.abs(a - b) === n) || (Math.abs(a - b) === 1 && Math.floor(a / n) === Math.floor(b / n));
-
-// Can the trail be extended from its end into square j?
-export function trailCanStep(p, path, j) {
-  const { n, numbers } = p;
-  if (!path.length) return numbers[j] === 1;
-  if (path.includes(j) || !adjacent(path[path.length - 1], j, n)) return false;
-  // Numbers must come in order: the next number you reach has to be the next one due.
-  if (numbers[j]) {
-    const reached = path.filter(i => numbers[i]).length;
-    return numbers[j] === reached + 1;
-  }
-  return true;
-}
-
-export function trailCheck(p, path) {
-  const { n, numbers } = p;
-  const last = Math.max(...numbers);
-  const ok = path.length === n * n
-    && path.every((j, k) => k === 0 ? numbers[j] === 1 : adjacent(path[k - 1], j, n))
-    && new Set(path).size === path.length
-    && path.filter(j => numbers[j]).every((j, k) => numbers[j] === k + 1)
-    && numbers[path[path.length - 1]] === last;
-  return { solved: ok };
-}
-
-// ================= all four =================
-export const PUZZLE_KINDS = ['hearts', 'balance', 'trail', 'sudoku'];
+export const PUZZLE_KINDS = ['hearts', 'balance'];
 export function makePuzzle(kind, rand = Math.random) {
-  if (kind === 'hearts') return makeHearts(rand);
-  if (kind === 'balance') return makeBalance(rand);
-  if (kind === 'trail') return makeTrail(rand);
-  return makeSudoku(rand);
+  return kind === 'hearts' ? makeHearts(rand) : makeBalance(rand);
 }
 // A fresh, empty attempt for this puzzle.
 export function blankProgress(kind, p) {
-  if (kind === 'trail') return [];
   if (kind === 'hearts') return Array(p.n * p.n).fill(0);
   return p.given.slice();
 }
 export function isSolved(kind, p, progress) {
   if (!p || !progress) return false;
   if (kind === 'hearts') return heartsCheck(p, progress).solved;
-  if (kind === 'balance') return balanceCheck(p, progress).solved;
-  if (kind === 'trail') return trailCheck(p, progress).solved;
-  return sudokuCheck(p, progress).solved;
+  return balanceCheck(p, progress).solved;
 }
